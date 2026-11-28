@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Proses Pembuatan Perangkat | Pena Digital Store</title>
+<link rel="icon" type="image/jpeg" href="https://res.cloudinary.com/dnksb0xpy/image/upload/v1782532301/6e9671ed-082b-4fe0-a7a0-6cec31b30e92_ruxq3l.jpg">
+<meta name="theme-color" content="#1B3A6B">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1B3A6B;--orange:#B45309;--orange-terang:#E07B2A;--cream:#F5EFE6;--cream2:#EDE4D6;--putih:#fff;--teks:#334155;--redup:#5B6678;--garis:#E2E8F0;--hijau:#15803D;--hijau-muda:#DCFCE7;--merah:#B91C1C;--merah-muda:#FEE2E2;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+[hidden]{display:none !important;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--cream);color:var(--teks);min-height:100vh;line-height:1.6;}
+header{background:var(--navy);padding:14px 20px;display:flex;align-items:center;gap:10px;}
+header img{width:36px;height:36px;border-radius:8px;object-fit:cover;}
+header a{color:#fff;text-decoration:none;font-weight:800;font-size:16px;}
+main{max-width:560px;margin:0 auto;padding:22px 16px 60px;}
+.kartu{background:var(--putih);border:1px solid var(--cream2);border-radius:18px;padding:22px 20px;margin-bottom:14px;}
+.nomor{font-size:12px;font-weight:700;color:var(--redup);overflow-wrap:anywhere;}
+h1{font-family:'Lora',serif;font-size:clamp(22px,6vw,28px);line-height:1.25;color:var(--navy);margin:6px 0 8px;text-wrap:balance;}
+h2{font-family:'Lora',serif;font-size:17px;color:var(--navy);margin-bottom:14px;}
+.produk{font-size:14px;font-weight:600;}
+.penjelasan{font-size:14px;color:var(--redup);margin-top:8px;}
+.persen{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:20px;}
+.persen strong{font-family:'Lora',serif;font-size:40px;line-height:1;color:var(--navy);font-variant-numeric:tabular-nums;}
+.persen span{font-size:12.5px;color:var(--redup);text-align:right;}
+.bilah{height:14px;background:var(--cream2);border-radius:99px;overflow:hidden;margin-top:10px;}
+.bilah div{height:100%;width:0;border-radius:99px;background:var(--orange-terang);transition:width .8s ease;position:relative;overflow:hidden;}
+.bergerak .bilah div::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:kilau 1.8s linear infinite;}
+@keyframes kilau{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+ol{list-style:none;}
+li{display:flex;gap:12px;position:relative;padding-bottom:16px;font-size:14.5px;}
+li:last-child{padding-bottom:0;}
+li:not(:last-child)::before{content:'';position:absolute;left:11px;top:26px;bottom:2px;width:2px;background:var(--garis);}
+li.selesai:not(:last-child)::before{background:#86EFAC;}
+li i{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid #CBD5E1;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;font-weight:800;background:#fff;}
+li.selesai i{background:var(--hijau);border-color:var(--hijau);color:#fff;}
+li.selesai i::after{content:'✓';}
+li.kini i{border-color:var(--orange-terang);}
+li.kini i::after{content:'';width:10px;height:10px;border-radius:50%;background:var(--orange-terang);}
+.bergerak li.kini i{animation:denyut 1.6s ease-out infinite;}
+@keyframes denyut{0%{box-shadow:0 0 0 0 rgba(224,123,42,.45)}100%{box-shadow:0 0 0 9px rgba(224,123,42,0)}}
+li.kini{font-weight:700;color:var(--navy);}
+li.nanti{color:var(--redup);}
+li span{min-width:0;overflow-wrap:anywhere;}
+li .ket{display:block;font-size:12px;font-weight:500;color:var(--redup);}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+.tombol{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;width:100%;border-radius:12px;text-decoration:none;font:inherit;font-weight:800;font-size:15px;border:0;cursor:pointer;padding:12px 16px;text-align:center;}
+.tombol.unduh{background:var(--hijau);color:#fff;margin-top:18px;font-size:17px;}
+.tombol.unduh:hover{background:#166534;}
+.tombol.wa{background:#fff;color:var(--hijau);border:2px solid #86EFAC;}
+.tombol.wa:hover{background:var(--hijau-muda);}
+.tombol.biasa{background:var(--navy);color:#fff;margin-top:16px;}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--navy);outline-offset:2px;}
+.berlaku{font-size:13px;color:var(--redup);text-align:center;margin-top:10px;}
+.kotak{border-radius:12px;padding:14px;font-size:14px;margin-top:16px;}
+.kotak.merah{background:var(--merah-muda);color:#7F1D1D;}
+.kotak.hijau{background:var(--hijau-muda);color:#14532D;}
+.boleh-tutup{font-size:13px;color:var(--redup);text-align:center;margin:0 6px 14px;}
+.sambung{font-size:12.5px;color:var(--merah);font-weight:600;margin-top:10px;}
+details.kartu{padding:0;}
+details summary{cursor:pointer;padding:16px 20px;font-weight:800;color:var(--navy);font-size:14px;}
+details .isi{padding:0 20px 18px;font-size:13.5px;}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;}
+dt{color:var(--redup);}
+dd{min-width:0;overflow-wrap:anywhere;}
+dd div{margin-bottom:2px;}
+.putar{width:38px;height:38px;border:4px solid var(--cream2);border-top-color:var(--orange-terang);border-radius:50%;animation:putar .8s linear infinite;margin:8px auto 14px;}
+@keyframes putar{to{transform:rotate(360deg)}}
+.tengah{text-align:center;}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important;}}
+</style>
+</head>
+<body>
+<header>
+  <img src="https://res.cloudinary.com/dnksb0xpy/image/upload/v1782532301/6e9671ed-082b-4fe0-a7a0-6cec31b30e92_ruxq3l.jpg" alt="">
+  <a href="index.html">Pena Digital</a>
+</header>
+<main>
+  <div id="awal" class="kartu tengah"><div class="putar"></div><p>Membuka pesanan Anda…</p></div>
+  <div id="verifikasi"></div>
+
+  <div id="isi" hidden>
+    <section class="kartu" id="utama">
+      <div class="nomor" id="nomor"></div>
+      <h1 id="judul" aria-live="polite"></h1>
+      <div class="produk" id="produk"></div>
+      <p class="penjelasan" id="penjelasan"></p>
+      <div id="kemajuan">
+        <div class="persen"><strong id="angka"></strong><span id="perkiraan"></span></div>
+        <div class="bilah" id="bilah" role="progressbar" aria-label="Kemajuan pembuatan" aria-valuemin="0" aria-valuemax="100"><div></div></div>
+      </div>
+      <div class="kotak" id="kotak" hidden></div>
+      <a class="tombol unduh" id="unduh" target="_blank" rel="noopener" hidden>⬇️ Unduh perangkat ajar</a>
+      <p class="berlaku" id="berlaku" hidden></p>
+      <a class="tombol biasa" id="keBayar" hidden>Lihat status pembayaran</a>
+      <p class="sambung" id="sambung" role="status" hidden>Koneksi terputus. Mencoba lagi…</p>
+    </section>
+
+    <section class="kartu" id="perjalanan">
+      <h2>Perjalanan perangkat Anda</h2>
+      <ol id="langkah"></ol>
+    </section>
+
+    <p class="boleh-tutup" id="bolehTutup"></p>
+
+    <details class="kartu">
+      <summary>Rincian pesanan</summary>
+      <div class="isi"><dl id="rincian"></dl></div>
+    </details>
+
+    <a class="tombol wa" id="wa" target="_blank" rel="noopener">💬 Tanya lewat WhatsApp</a>
+  </div>
+</main>
+
+<script src="akses.js"></script>
+<script>
+const API = 'https://pena-digital-backend.vercel.app/api/public';
+const KUNCI = 'pd_proses';
+const JEDA = { menunggu: 20000, antre: 10000, dibuat: 10000, kendala: 30000, belum_bayar: 15000 };   // selesai dan batal tidak diulang
+const $ = (x) => document.getElementById(x);
+const orderId = new URLSearchParams(location.search).get('order_id') || '';
+
+const tersimpan = () => { try { return JSON.parse(localStorage.getItem(KUNCI)) || {}; } catch { return {}; } };
+function ingat(kode) {
+  if (!orderId || !kode) return;
+  const semua = tersimpan();
+  delete semua[orderId];
+  semua[orderId] = kode;
+  Object.keys(semua).slice(0, -20).forEach((lama) => delete semua[lama]);
+  try { localStorage.setItem(KUNCI, JSON.stringify(semua)); } catch {}
+}
+
+let kodeProses = new URLSearchParams(location.hash.slice(1)).get('kode') || tersimpan()[orderId] || '';
+let pewaktu = null, berjalan = false, terakhir = null, selesaiPolling = false;
+
+const tanggal = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }); };
+const rp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+function el(tag, teks, kelas) { const e = document.createElement(tag); if (teks) e.textContent = teks; if (kelas) e.className = kelas; return e; }
+
+function jadwalkan(ms) { clearTimeout(pewaktu); if (ms && !document.hidden) pewaktu = setTimeout(muat, ms); }
+
+async function muat(kontak) {
+  if (berjalan) return;
+  berjalan = true;
+  clearTimeout(pewaktu);
+  try {
+    // Kode proses didahulukan; email/nomor WA hanya dikirim bila kode belum ada (percobaannya dibatasi server).
+    const headers = kodeProses && !kontak ? { 'X-Progres-Code': kodeProses } : PdAkses.kepala(orderId, kontak);
+    const r = await fetch(`${API}/khusus/progres/${encodeURIComponent(orderId)}`, { headers, cache: 'no-store' });
+    const d = await r.json();
+    if (d.status === 'verification_required') {
+      if (kodeProses && !kontak) { kodeProses = ''; berjalan = false; return muat(); }
+      return mintaVerifikasi(d.reason === 'missing' ? '' : d.message, kontak);
+    }
+    if (d.status === 'rate_limited') return mintaVerifikasi(d.message, kontak);
+    if (r.status === 404 || r.status === 400) return berhenti('Pesanan tidak ditemukan', d.message || 'Periksa kembali tautan yang Anda buka.');
+    if (d.status !== 'ok') throw new Error(d.message);
+    if (d.khusus === false) { location.replace('success.html?order_id=' + encodeURIComponent(orderId)); return; }
+    if (d.kode_proses) { kodeProses = d.kode_proses; ingat(kodeProses); }
+    terakhir = d;
+    tampilkan(d);
+    $('sambung').hidden = !d.terputus;
+    selesaiPolling = !JEDA[d.tahap];
+    jadwalkan(JEDA[d.tahap]);
+  } catch {
+    if (terakhir) $('sambung').hidden = false;
+    else $('awal').querySelector('p').textContent = 'Belum bisa terhubung. Mencoba lagi…';
+    jadwalkan(10000);
+  } finally { berjalan = false; }
+}
+
+function mintaVerifikasi(galat, nilai) {
+  $('awal').hidden = true; $('isi').hidden = true;
+  PdAkses.formulir($('verifikasi'), { galat, nilai, kirim: async (kontak) => { kodeProses = ''; berjalan = false; await muat(kontak); } });
+}
+
+function berhenti(judul, teks) {
+  $('awal').hidden = false; $('isi').hidden = true;
+  $('awal').replaceChildren(el('h1', judul), el('p', teks, 'penjelasan'));
+}
+
+function tulisan(d) {
+  const sisa = d.sisa_jam ? ` Sisa waktunya sekitar ${d.sisa_jam} jam.` : '';
+  switch (d.tahap) {
+    case 'menunggu': return ['Pesanan Anda menunggu diproses', `Pembayaran sudah kami terima. Pesanan diproses paling lambat 24 jam.${sisa}`];
+    case 'antre': return ['Perangkat ajar Anda menunggu giliran', d.antrean > 1 ? `Pesanan Anda berada di urutan ke-${d.antrean} dalam antrean.` : 'Pesanan Anda segera dikerjakan.'];
+    case 'dibuat': return ['Perangkat ajar Anda sedang disusun', 'Setiap bagian disusun berurutan sesuai daftar bab yang Anda isi.'];
+    case 'selesai': return ['Perangkat ajar Anda sudah siap', d.pakai_ulang
+      ? 'Daftar bab Anda cocok dengan perangkat yang sudah kami siapkan, jadi bisa langsung diunduh.'
+      : 'Dokumennya sudah berisi identitas yang Anda isi.'];
+    case 'kendala': return ['Ada kendala, sedang kami tangani', 'Mohon maaf, pembuatan terhenti sementara. Pesanan Anda tetap tercatat dan akan kami lanjutkan. Tautan unduh dikirim ke email setelah selesai.'];
+    case 'batal': return ['Pesanan dibatalkan', 'Mohon maaf, pesanan tidak dapat kami proses dalam 24 jam.'];
+    default: return ['Pembayaran belum kami terima', 'Selesaikan pembayaran terlebih dahulu. Halaman ini diperbarui otomatis.'];
+  }
+}
+
+function daftarLangkah(d) {
+  const baris = [{ nama: 'Pembayaran kami terima', status: 'selesai' }];
+  if (d.tahap === 'menunggu') return baris.concat({ nama: 'Menunggu diproses', status: 'kini' }, { nama: 'Penyusunan perangkat', status: 'nanti' },
+    { nama: 'Tautan unduh dikirim', status: 'nanti' });
+  if (d.tahap === 'selesai') {
+    const isi = d.pakai_ulang ? [] : (d.langkah || []).map((l) => ({ nama: l.nama, status: 'selesai' }));
+    return baris.concat(isi, { nama: 'Perangkat siap diunduh', status: 'selesai' });
+  }
+  const langkah = d.langkah && d.langkah.length ? d.langkah : [{ nama: 'Penyusunan perangkat', status: d.tahap === 'antre' ? 'nanti' : 'kini' }];
+  return baris.concat(langkah, { nama: 'Tautan unduh dikirim', status: 'nanti' });
+}
+
+const KETERANGAN = { selesai: 'sudah selesai', kini: 'sedang dikerjakan', nanti: 'belum dimulai' };
+
+function tampilkan(d) {
+  $('awal').hidden = true; $('verifikasi').replaceChildren(); $('isi').hidden = false;
+  const p = d.produk || {};
+  const [judul, teks] = tulisan(d);
+  $('nomor').textContent = 'No. pesanan ' + d.no;
+  if ($('judul').textContent !== judul) $('judul').textContent = judul;
+  $('produk').textContent = `${p.mapel || ''} · ${p.jenjang || ''} kelas ${p.kelas || ''} · ${p.kategori || ''}`;
+  $('penjelasan').textContent = teks;
+  document.title = (d.tahap === 'dibuat' && d.progres != null ? `${d.progres}% · ` : '') + judul + ' | Pena Digital';
+
+  const adaBilah = d.tahap === 'dibuat' || ((d.tahap === 'antre' || d.tahap === 'kendala') && d.progres > 0);
+  $('kemajuan').hidden = !adaBilah;
+  if (adaBilah && d.progres != null) {
+    $('angka').textContent = d.progres + '%';
+    $('bilah').setAttribute('aria-valuenow', d.progres);
+    $('bilah').firstElementChild.style.width = Math.max(3, d.progres) + '%';
+  } else if (adaBilah && !$('angka').textContent) $('angka').textContent = '…';
+  $('perkiraan').textContent = d.tahap === 'dibuat' ? 'Biasanya selesai dalam 15–25 menit' : '';
+  document.body.classList.toggle('bergerak', d.tahap === 'dibuat');
+
+  const u = d.unduh || {};
+  const bisaUnduh = d.tahap === 'selesai' && u.url && (u.status || 'siap') === 'siap';
+  $('unduh').hidden = !bisaUnduh;
+  if (bisaUnduh) $('unduh').href = u.url;
+  $('berlaku').hidden = !bisaUnduh;
+  if (bisaUnduh) {
+    $('berlaku').textContent = [u.kedaluwarsa && `Berlaku sampai ${tanggal(u.kedaluwarsa)}`,
+      u.sisa != null && `sisa ${u.sisa} dari ${u.maks} kali unduh`].filter(Boolean).join(' · ') || 'Berkas berformat ZIP.';
+  }
+
+  const kotak = $('kotak');
+  let pesan = '', warna = 'merah', tanyaWA = `Halo, saya ingin menanyakan pesanan Perangkat Ajar Custom No. ${d.no}.`, tombolWA = '💬 Tanya lewat WhatsApp';
+  if (d.tahap === 'selesai' && !bisaUnduh) {
+    pesan = u.status === 'habis' ? 'Jatah unduh tautan ini sudah habis. Hubungi kami untuk tautan baru.' : 'Masa berlaku tautan ini sudah lewat. Hubungi kami untuk tautan baru.';
+    tanyaWA = `Halo, saya minta tautan unduh baru untuk pesanan No. ${d.no}.`;
+    tombolWA = '💬 Minta tautan baru';
+  } else if (d.tahap === 'batal') {
+    pesan = `Dana ${rp((d.rincian || {}).total)} dapat dikembalikan. Hubungi kami lewat WhatsApp untuk pengembalian dana atau memesan ulang.`;
+    tanyaWA = `Halo, pesanan saya No. ${d.no} dibatalkan. Saya ingin menanyakan pengembalian dana.`;
+    tombolWA = '💬 Hubungi untuk pengembalian dana';
+  }
+  kotak.hidden = !pesan; kotak.className = 'kotak ' + warna; kotak.textContent = pesan;
+
+  $('keBayar').hidden = d.tahap !== 'belum_bayar';
+  $('keBayar').href = 'success.html?order_id=' + encodeURIComponent(d.no);
+
+  $('perjalanan').hidden = d.tahap === 'batal' || d.tahap === 'belum_bayar';
+  $('langkah').replaceChildren(...daftarLangkah(d).map((l) => {
+    const li = el('li', '', l.status);
+    if (l.status === 'kini') li.setAttribute('aria-current', 'step');
+    const isi = el('span', l.nama);
+    isi.append(el('span', ` (${KETERANGAN[l.status]})`, 'sr'));
+    li.append(el('i'), isi);
+    return li;
+  }));
+
+  $('bolehTutup').hidden = !['menunggu', 'antre', 'dibuat', 'kendala'].includes(d.tahap);
+  $('bolehTutup').textContent = 'Halaman ini boleh ditutup. Tautan unduh juga dikirim ke email Anda.';
+
+  const r = d.rincian || {};
+  const bab = el('div');
+  (r.bab || []).forEach((j, i) => bab.append(el('div', `${i + 1}. ${j}`)));
+  const baris = [['Tanggal pesan', tanggal(r.tanggal)], ['Total dibayar', d.tahap === 'belum_bayar' ? '' : rp(r.total)],
+    ['Jam pelajaran', r.jp_per_minggu ? `${r.jp_per_minggu} JP per minggu, ${r.jp_per_pertemuan} JP per pertemuan` : ''], ['Daftar bab', bab]];
+  $('rincian').replaceChildren(...baris.filter(([, v]) => v).flatMap(([k, v]) => {
+    const dd = el('dd'); dd.append(v); return [el('dt', k), dd];
+  }));
+
+  $('wa').textContent = tombolWA;
+  $('wa').href = `https://wa.me/${encodeURIComponent(d.wa)}?text=${encodeURIComponent(tanyaWA)}`;
+}
+
+// Sesudah mengunduh, kembali ke tab ini memperbarui sisa jatah.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) clearTimeout(pewaktu);
+  else if (terakhir && (!selesaiPolling || terakhir.tahap === 'selesai')) muat();
+});
+
+if (orderId) muat();
+else berhenti('Pesanan tidak ditemukan', 'Buka halaman ini lewat tautan di email atau halaman pembayaran Anda.');
+</script>
+</body>
+</html>

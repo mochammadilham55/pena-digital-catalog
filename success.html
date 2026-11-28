@@ -139,27 +139,38 @@ async function loadOrder(kontak) {
   renderHasil(order, status);
 }
 
+// Pesanan custom: invoice singkat + satu tombol ke halaman proses (tautan yang sama juga dikirim ke email dan WA).
 function renderKhusus(order, k) {
-  const T = {
-    menunggu: ['⏳', 'Pesanan diterima', `Pembayaran sudah kami terima. Pesanan sedang menunggu diproses admin (maksimal 24 jam${k.sisa_jam ? `, sisa sekitar ${k.sisa_jam} jam` : ''}). Tautan unduh dikirim ke email Anda setelah perangkat selesai dibuat.`],
-    dibuat:   ['⚙️', 'Perangkat sedang dibuat', 'Perangkat ajar Anda sedang dibuat sesuai daftar bab yang Anda isi. Tautan unduh akan dikirim ke email Anda otomatis setelah selesai.'],
-    selesai:  ['🎉', 'Perangkat sudah jadi', 'Tautan unduh sudah dikirim ke email Anda. Periksa juga folder Spam/Promosi. Tidak menerima? Hubungi penjual.'],
-    gagal:    ['⚠️', 'Ada kendala saat membuat', 'Mohon maaf, pembuatan perangkat mengalami kendala. Admin akan memprosesnya ulang. Anda bisa menghubungi penjual untuk menanyakannya.'],
-    batal:    ['⛔', 'Pesanan dibatalkan', 'Mohon maaf, pesanan tidak dapat kami proses dalam 24 jam sehingga dibatalkan. Hubungi penjual untuk pengembalian dana atau memesan ulang.']
-  };
-  const [ikon, judul, teks] = T[k.tahap] || T.menunggu;
+  const item = (order.items || [])[0] || {};
+  const harga = Number(item.harga) || Number(order.total) || 0;
+  const diskon = Math.max(0, harga - Number(order.total || harga));
+  const rp = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+  const batal = k.tahap === 'batal';
+  const proses = `proses-buat-pag.html?order_id=${encodeURIComponent(order.order_id)}${k.kode_proses ? '#kode=' + encodeURIComponent(k.kode_proses) : ''}`;
   const pesanWA = encodeURIComponent(`Halo, saya ingin menanyakan pesanan Perangkat Ajar Custom No. ${order.order_id}.`);
+  const baris = (a, b, tebal) => `<tr><td style="padding:8px 0;border-top:1px solid var(--g200);color:var(--g500);vertical-align:top;">${a}</td>
+    <td style="padding:8px 0 8px 12px;border-top:1px solid var(--g200);text-align:right;${tebal ? 'font-weight:800;color:var(--navy);' : ''}">${b}</td></tr>`;
   document.getElementById('main').innerHTML = `
-    <div class="status-banner ${k.tahap === 'batal' || k.tahap === 'gagal' ? 'error' : 'sukses'}">
-      <span class="status-ikon">${ikon}</span>
-      <div class="status-judul">${judul}</div>
-      <div class="status-sub">${esc(teks)}</div>
+    <div class="status-banner ${batal ? 'error' : 'sukses'}">
+      <span class="status-ikon">${batal ? '⛔' : '🎉'}</span>
+      <div class="status-judul">${batal ? 'Pesanan dibatalkan' : 'Pembayaran Berhasil!'}</div>
+      <div class="status-sub">${batal ? 'Mohon maaf, pesanan tidak dapat kami proses dalam 24 jam. Hubungi penjual untuk pengembalian dana atau memesan ulang.'
+        : `Terima kasih, <strong>${esc(order.customer_name)}</strong>!<br>Tautan proses dan invoice kami kirim ke email &amp; WhatsApp Anda.`}</div>
       <div class="order-id-box">No. Pesanan: ${esc(order.order_id)}</div>
     </div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px;">
-      <a href="https://wa.me/${esc(k.wa)}?text=${pesanWA}" target="_blank" rel="noopener" style="background:#16a34a;color:#fff;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:10px;">💬 Hubungi penjual (WhatsApp)</a>
-      <button onclick="location.reload()" style="background:#fff;border:1px solid #cbd5e1;font-weight:700;padding:12px 18px;border-radius:10px;cursor:pointer;">🔄 Perbarui status</button>
-    </div>`;
+    <div class="card">
+      <div class="card-title">Invoice</div>
+      <table style="width:100%;border-collapse:collapse;font-size:13px;line-height:1.5;">
+        ${baris('Produk', esc(item.variasi || item.nama))}
+        ${baris('Harga', rp(harga))}
+        ${diskon ? baris('Diskon', '− ' + rp(diskon)) : ''}
+        ${baris('Total', rp(order.total), true)}
+        ${baris('Status', '<span style="color:var(--green);font-weight:800;">LUNAS</span>')}
+      </table>
+    </div>
+    ${batal ? '' : `<a class="btn-aksi btn-email" href="${esc(proses)}" style="min-height:52px;font-size:15px;">Lihat proses pembuatan</a>`}
+    <a class="btn-aksi btn-wa-admin" href="https://wa.me/${esc(k.wa)}?text=${pesanWA}" target="_blank" rel="noopener">Hubungi penjual (WhatsApp)</a>
+    <a class="btn-aksi btn-home" href="index.html">Kembali ke Beranda</a>`;
 }
 
 function renderHasil(order, urlStatus) {

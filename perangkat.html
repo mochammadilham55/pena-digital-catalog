@@ -46,6 +46,15 @@ select:disabled,input:disabled{background:var(--g100);color:var(--g500);cursor:n
 .lanjut{margin-top:16px;border-top:1.5px solid var(--g200);}
 .lanjut summary{padding:12px 0 4px;font-size:13px;font-weight:800;color:var(--navy);cursor:pointer;}
 .lanjut summary:focus-visible{outline:2px solid var(--navy);outline-offset:2px;}
+.ringkas dl{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:13.5px;}
+.ringkas dt{color:var(--g500);}
+.ringkas dd{min-width:0;overflow-wrap:anywhere;font-weight:600;}
+.ringkas ol{margin:6px 0 0 20px;font-size:13.5px;}
+.ringkas li{margin-bottom:6px;overflow-wrap:anywhere;}
+.ringkas li small{display:block;color:var(--g500);font-size:12.5px;}
+.btn.kembali{background:var(--g100);color:var(--navy);margin-top:10px;}
+#judulRingkas:focus{outline:none;}
+[hidden]{display:none !important;}
 </style>
 </head>
 <body>
@@ -53,6 +62,7 @@ select:disabled,input:disabled{background:var(--g100);color:var(--g500);cursor:n
 <main>
   <div class="kartu" id="info"><div class="muat">Memuat produk…</div></div>
   <div id="form"></div>
+  <div id="ringkasan" hidden></div>
 </main>
 <script>
 const API = 'https://pena-digital-backend.vercel.app/api/public';
@@ -136,8 +146,8 @@ function formKhusus() {
     <div class="kartu"><h2>2. Isi bab dan sub bab</h2>
     <p class="catatan" style="margin:0 0 4px">Salin dari daftar isi buku Anda. Satu sub bab menjadi satu tujuan pembelajaran; bab tanpa sub bab menjadi satu tujuan. Maksimal 40 bab.</p>
     <div id="daftarBab"></div><button type="button" class="btn kecil" id="tambahBab">+ Tambah bab</button></div>
-    <div class="kartu"><div class="catatan" style="margin:0">Pesanan dibayar dulu, lalu dibuat oleh admin (maksimal 24 jam). Tautan unduh dikirim ke email Anda. Bila tidak diproses dalam 24 jam, pesanan dibatalkan dan Anda dapat menghubungi penjual untuk pengembalian dana.</div>
-    <div class="galat" id="galat"></div><button class="btn" id="beli">Lanjut ke pembayaran</button></div>`;
+    <div class="kartu"><div class="catatan" style="margin:0">Setelah membayar, Anda mendapat halaman untuk melihat prosesnya. Tautan unduh dikirim ke email Anda setelah perangkat siap (berlaku 30 hari, maksimal 3 kali unduh). Bila tidak diproses dalam 24 jam, pesanan dibatalkan dan Anda dapat menghubungi penjual untuk pengembalian dana.</div>
+    <div class="galat" id="galat"></div><button class="btn" id="beli">Periksa pesanan</button></div>`;
   $('versi').onchange = () => { const v = $('versi').value; $('jenjang').innerHTML = v ? '<option value="">Pilih jenjang</option>' + JENJANG[v].map(j => `<option>${j}</option>`).join('') : '<option value="">Pilih versi dulu</option>'; isiKelas(); };
   $('jenjang').onchange = isiKelas;
   $('kelas').onchange = muatOpsi;
@@ -214,9 +224,29 @@ function beliKhusus() {
   })).filter(b => b.judul);
   if (!bab.length) return galat('Isi minimal satu judul bab.');
   if (bab.length !== [...$('daftarBab').children].length && !confirm('Ada bab tanpa judul. Bab itu akan diabaikan. Lanjutkan?')) return;
-  tambah({ key: `${produk.id}-khusus-${Date.now()}`, produk_id: produk.id, nama: produk.nama, variasi: `${v} ${m} - ${j} kelas ${k} (${bab.length} bab)`,
+  galat('');
+  tampilkanRingkasan({ key: `${produk.id}-khusus-${Date.now()}`, produk_id: produk.id, nama: produk.nama, variasi: `${v} ${m} - ${j} kelas ${k} (${bab.length} bab)`,
            harga: parseInt(produk.harga) || 0, foto_url: '', qty: 1, jenis: 'khusus', perangkat: { kategori: v, kelas: k, mapel: m, jenjang: j, bab, tahun: th,
-           jp_per_minggu: jpm, jp_per_pertemuan: jpp, konteks_lokal: konteks === opsi.konteks_lokal ? '' : konteks } });
+           jp_per_minggu: jpm, jp_per_pertemuan: jpp, konteks_lokal: konteks === opsi.konteks_lokal ? '' : konteks } }, konteks || opsi.konteks_lokal);
+}
+/* Sesudah dibayar perangkat langsung bisa dikerjakan, jadi pembeli memeriksa isian lebih dulu. */
+function tampilkanRingkasan(item, konteks) {
+  const p = item.perangkat, wadah = $('ringkasan');
+  wadah.innerHTML = `<div class="kartu ringkas"><h2 tabindex="-1" id="judulRingkas">Periksa pesanan Anda</h2>
+    <dl><dt>Versi</dt><dd>${esc(p.kategori)}</dd><dt>Jenjang dan kelas</dt><dd>${esc(p.jenjang)} kelas ${esc(p.kelas)}</dd>
+    <dt>Mata pelajaran</dt><dd>${esc(p.mapel)}</dd><dt>Tahun ajaran</dt><dd>${p.tahun}/${p.tahun + 1}</dd>
+    <dt>Jam pelajaran</dt><dd>${p.jp_per_minggu} JP per minggu, ${p.jp_per_pertemuan} JP per pertemuan</dd>
+    <dt>Konteks lokal</dt><dd>${esc(konteks)}</dd><dt>Harga</dt><dd>${rp(item.harga)}</dd></dl></div>
+    <div class="kartu ringkas"><h2>Daftar bab (${p.bab.length})</h2>
+    <ol>${p.bab.map(b => `<li>${esc(b.judul)}${b.subbab.length ? `<small>${b.subbab.map(esc).join(' · ')}</small>` : ''}</li>`).join('')}</ol></div>
+    <div class="kartu"><p class="catatan" style="margin:0">Perangkat disusun persis dari isian ini. Setelah dibayar, isiannya tidak bisa diubah.</p>
+    <button class="btn" id="bayar">Sudah benar, lanjut ke pembayaran</button><button type="button" class="btn kembali" id="ubah">Ubah isian</button></div>`;
+  const tutup = (buka) => { wadah.hidden = !buka; $('form').hidden = buka; $('info').hidden = buka; };
+  tutup(true);
+  $('ubah').onclick = () => { tutup(false); $('beli').focus(); };
+  $('bayar').onclick = () => tambah(item);
+  window.scrollTo(0, 0);
+  $('judulRingkas').focus();
 }
 
 /* ── Keranjang: pesanan custom dibeli sendirian; siap pakai menggantikan pilihan siap/custom sebelumnya ── */
