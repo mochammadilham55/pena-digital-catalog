@@ -289,6 +289,16 @@
     text-decoration:none; width:fit-content;
   }
 
+  /* Link ditahan: pesanan Shopee belum dikirim */
+  .hold-actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;}
+  .hold-actions a, .hold-actions button{
+    display:inline-flex; align-items:center; justify-content:center; gap:7px;
+    min-height:44px; padding:0 15px; border-radius:9px; cursor:pointer;
+    font-family:inherit; font-size:13px; font-weight:700; text-decoration:none;
+    background:#fff; color:var(--navy); border:1.5px solid #fff;
+  }
+  .hold-actions button{background:transparent; color:#fff;}
+
   /* ---------- Catalog ---------- */
   .catalog-section{padding:24px 0 60px;}
   .catalog-head{margin-bottom:14px;}
@@ -863,6 +873,18 @@ function renderLookupState(state, d){
         <a class="cta-outline" style="background:var(--orange);" href="pending.html">Lanjutkan Pembayaran</a>
       </div>`,
 
+    held: () => `
+      <div class="result-card">
+        <div class="status-row">
+          <div class="status-icon warn">${ICON_CLOCK}</div>
+          <div><p class="status-title">${d.reason === 'packing' ? 'Pesanan masih dikemas' : 'Link masih ditahan'}</p><p class="status-desc">${esc(d.message || 'Link masih ditahan. Silakan hubungi penjual di Shopee.')}</p></div>
+        </div>
+        <div class="hold-actions">
+          <a href="https://shopee.co.id/penadigitalstore" target="_blank" rel="noopener">${ICON_CHAT} Hubungi Penjual di Shopee</a>
+          <button type="button" onclick="cekPesanan()">Cek Lagi</button>
+        </div>
+      </div>`,
+
     blocked: () => {
       /* Pesan WA siap kirim berisi daftar pesanan milik akun yang terblokir (dari server).
          Admin yang memutuskan apakah link dikirim; alurnya berhenti di sini. */
@@ -932,6 +954,7 @@ async function cekPesanan(kontak){
     else if (d.status === 'not_found') renderLookupState('processing', d);
     else if (d.status === 'no_link')   renderLookupState('manual', d);
     else if (d.status === 'not_paid')  renderLookupState('unpaid', d);
+    else if (d.status === 'held')      renderLookupState('held', d);
     else if (d.status === 'blocked' || d.status === 'cancelled') renderLookupState('blocked', d);
     else renderLookupState('offline', d);
 
