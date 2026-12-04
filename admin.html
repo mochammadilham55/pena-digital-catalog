@@ -621,6 +621,9 @@
 <script>
 /* ================= Sample data ================= */
 const LEVEL_ACCENT = { sd:{fg:'#1B3A6B',bg:'#E8EDF5'}, smp:{fg:'#B9631E',bg:'#FBEADC'}, sma:{fg:'#12294D',bg:'#EAE4D6'} };
+/* Ganti foto yang gagal dimuat dengan gambar cadangan. */
+function fotoRusak(img, kotak, level){ img.closest(kotak).innerHTML = docThumbSVG(level); }
+
 function docThumbSVG(level){
   const c = LEVEL_ACCENT[level] || LEVEL_ACCENT.sd;
   return `<svg viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg"><rect width="44" height="44" fill="${c.bg}"/><rect x="14" y="6" width="18" height="24" rx="2" fill="#fff" stroke="${c.fg}" stroke-width="1.2"/><rect x="17" y="11" width="12" height="2" rx="1" fill="${c.fg}" opacity="0.55"/><rect x="17" y="16" width="9" height="1.6" rx="0.8" fill="${c.fg}" opacity="0.3"/><rect x="17" y="20" width="10" height="1.6" rx="0.8" fill="${c.fg}" opacity="0.3"/></svg>`;
@@ -729,7 +732,7 @@ function rowHTML(p){
     : `<span class="price-cell contact">Hubungi Admin</span>`;
   const jenjang = tebakJenjang(p.nama);
   const thumb = p.foto_url
-    ? `<img src="${esc(p.foto_url)}" alt="" loading="lazy" onerror="this.closest('.row-thumb').innerHTML='${escA(docThumbSVG(jenjang))}'">`
+    ? `<img src="${esc(p.foto_url)}" alt="" loading="lazy" onerror="fotoRusak(this,'.row-thumb','${jenjang||'sd'}')">`
     : docThumbSVG(jenjang);
   return `
     <tr data-active="${!!p.aktif}">

@@ -430,6 +430,9 @@
 <script>
 /* ================= Sample data (matches cart.html) ================= */
 const LEVEL_ACCENT = { sd:{fg:'#1B3A6B',bg:'#E8EDF5'}, smp:{fg:'#B9631E',bg:'#FBEADC'}, sma:{fg:'#12294D',bg:'#EAE4D6'} };
+/* Ganti foto yang gagal dimuat dengan gambar cadangan. */
+function fotoRusak(img, kotak, level){ img.closest(kotak).innerHTML = docThumbSVG(level); }
+
 function docThumbSVG(level){
   const c = LEVEL_ACCENT[level] || LEVEL_ACCENT.sd;
   return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" fill="${c.bg}"/><rect x="30" y="14" width="42" height="58" rx="4" fill="#fff" stroke="${c.fg}" stroke-width="1.4"/><rect x="37" y="26" width="28" height="4.5" rx="2.25" fill="${c.fg}" opacity="0.55"/><rect x="37" y="37" width="21" height="3.5" rx="1.75" fill="${c.fg}" opacity="0.3"/><rect x="37" y="45" width="24" height="3.5" rx="1.75" fill="${c.fg}" opacity="0.3"/><rect x="37" y="58" width="28" height="10" rx="3" fill="${c.fg}" opacity="0.12"/></svg>`;
@@ -466,7 +469,7 @@ function renderSummary(){
     const qty     = i.qty || 1;
     const thumb   = i.foto_url
       ? `<img src="${esc(i.foto_url)}" alt="${esc(i.nama)}" loading="lazy"
-             onerror="this.closest('.si-thumb').innerHTML='${escA(docThumbSVG(jenjang))}'">`
+             onerror="fotoRusak(this,'.si-thumb','${jenjang||'sd'}')">`
       : docThumbSVG(jenjang);
     return `
     <div class="summary-item">

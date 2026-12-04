@@ -335,6 +335,7 @@
   .product-card{
     background:var(--paper); border:1px solid var(--line); border-radius:var(--radius-m);
     overflow:hidden; text-align:left; cursor:pointer; display:flex; flex-direction:column;
+    color:var(--ink); text-decoration:none;
     transition:box-shadow .15s ease, transform .15s ease;
   }
   .product-card:hover{box-shadow:var(--shadow); transform:translateY(-2px);}
@@ -350,11 +351,6 @@
   }
   .product-thumb img, .product-thumb svg{width:100%; height:100%; object-fit:contain; display:block;}
   .product-thumb .ph-broken{color:#9CB0CE; display:flex; align-items:center; justify-content:center; width:100%; height:100%;}
-  .level-badge{
-    position:absolute; top:8px; left:8px;
-    background:rgba(27,58,107,0.88); color:#fff;
-    font-size:10.5px; font-weight:700; padding:3px 8px; border-radius:6px;
-  }
   .product-body{padding:11px 12px 13px; display:flex; flex-direction:column; gap:6px; flex:1;}
   .product-name{
     font-size:12.5px; font-weight:700; line-height:1.35; color:var(--ink);
@@ -623,6 +619,9 @@ const LEVEL_ACCENT = {
   sma: { fg:'#12294D', bg:'#EAE4D6' },
 };
 
+/* Ganti foto yang gagal dimuat dengan gambar cadangan. */
+function fotoRusak(img, kotak, level){ img.closest(kotak).innerHTML = docThumbSVG(level); }
+
 function docThumbSVG(level){
   const c = LEVEL_ACCENT[level] || LEVEL_ACCENT.sd;
   return `
@@ -680,7 +679,6 @@ function metaProduk(nama, jenjang){
 
 function productCardHTML(p){
   const jenjang    = p._jenjang;
-  const levelLabel = { sd:'SD', smp:'SMP', sma:'SMA' }[jenjang];
   const price = p.harga
     ? `<div class="product-price">${fmtRp(Number(p.harga))}</div>`
     : `<div class="product-price contact">Hubungi Admin</div>`;
@@ -688,12 +686,11 @@ function productCardHTML(p){
      buatan (docThumbSVG) supaya kartu tidak pernah tampil bolong. */
   const thumb = p.foto_url
     ? `<img src="${esc(p.foto_url)}" alt="${esc(p.nama)}" loading="lazy"
-           onerror="this.closest('.product-thumb').innerHTML='${escA(docThumbSVG(jenjang||'sd'))}'">`
+           onerror="fotoRusak(this,'.product-thumb','${jenjang||'sd'}')">`
     : docThumbSVG(jenjang || 'sd');
   return `
     <a class="product-card" href="produk.html?id=${encodeURIComponent(p.id)}" data-level="${jenjang||''}">
       <div class="product-thumb">
-        ${levelLabel ? `<span class="level-badge">${levelLabel}</span>` : ''}
         ${thumb}
       </div>
       <div class="product-body">
