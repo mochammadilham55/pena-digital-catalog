@@ -20,6 +20,7 @@ main{max-width:640px;margin:0 auto;padding:18px 16px 60px;}
 .kartu{background:var(--white);border-radius:14px;padding:18px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.06);}
 h1{font-size:20px;color:var(--navy);margin-bottom:6px;}
 h2{font-size:14px;color:var(--navy);margin-bottom:10px;}
+.foto{display:block;width:100%;max-width:420px;aspect-ratio:1/1;object-fit:cover;margin:0 auto 14px;border-radius:12px;background:var(--g100);border:1px solid var(--g200);}
 .harga{font-size:22px;font-weight:800;color:var(--orange);margin:6px 0 10px;}
 .deskripsi{font-size:13px;line-height:1.65;color:var(--g500);}
 label{display:block;font-size:12px;font-weight:700;margin:12px 0 5px;}
@@ -91,7 +92,8 @@ async function muat() {
   const nama = String(produk.nama || '').trim().toLowerCase();
   jenis = nama === 'perangkat ajar siap pakai' ? 'siap' : nama === 'perangkat ajar custom' ? 'khusus' : null;
   if (!jenis) { location.replace('produk.html?id=' + encodeURIComponent(id)); return; }
-  $('info').innerHTML = `<h1>${esc(produk.nama)}</h1><div class="harga">${rp(produk.harga)}</div><p class="deskripsi">${esc(produk.deskripsi || '')}</p>`;
+  const foto = produk.foto_url ? `<img class="foto" src="${esc(produk.foto_url)}" alt="${esc(produk.nama)}" width="420" height="420" onerror="this.remove()">` : '';
+  $('info').innerHTML = `${foto}<h1>${esc(produk.nama)}</h1><div class="harga">${rp(produk.harga)}</div><p class="deskripsi">${esc(produk.deskripsi || '')}</p>`;
   jenis === 'siap' ? formSiap() : formKhusus();
 }
 
