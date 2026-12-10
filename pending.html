@@ -527,7 +527,17 @@ document.getElementById('input-order-id').addEventListener('keydown', e => {
 });
 
 // Init
-cekAutoDetected();
+// Dibuka dari Akun saya (pending.html?order_id=...): langsung tampilkan pesanan itu.
+// Kode akses sudah disimpan akun.html lewat PdAkses, jadi tidak perlu verifikasi ulang.
+(function () {
+  const dariUrl = new URLSearchParams(location.search).get('order_id');
+  if (dariUrl && /^[A-Za-z0-9-]{8,40}$/.test(dariUrl)) {
+    document.getElementById('input-order-id').value = dariUrl;
+    cariManual();
+  } else {
+    cekAutoDetected();
+  }
+})();
 </script>
 <!-- Akun pembeli: tombol Masuk / menu akun di header (lihat akun.js) -->
 <script src="akun.js"></script>

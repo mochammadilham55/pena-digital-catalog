@@ -206,7 +206,7 @@
     return '<div class="psn"><div class="psn-atas"><span class="psn-no">' + esc(o.id) + '</span>' + lencana(o) + '</div>' +
       '<span class="psn-tgl">' + esc(tgl(o.created_at)) + '</span><ul>' + isi + '</ul>' +
       '<div class="psn-bawah"><span class="psn-total">' + rp(o.total) + '</span>' +
-      '<button type="button" class="tbl ' + (o.lunas ? 'tbl-utama' : 'tbl-garis') + '" data-buka="' + esc(o.id) + '" data-kode="' + esc(o.access_code) + '">' + aksi + '</button></div></div>';
+      '<button type="button" class="tbl ' + (o.lunas ? 'tbl-utama' : 'tbl-garis') + '" data-buka="' + esc(o.id) + '" data-kode="' + esc(o.access_code) + '" data-tujuan="' + (o.status === 'pending' ? 'pending' : 'success') + '">' + aksi + '</button></div></div>';
   }
   function muatPesanan(n) {
     pesan('g-pesanan', ''); el('muatLagi').disabled = true;
@@ -229,7 +229,8 @@
     var b = e.target.closest('[data-buka]'); if (!b) return;
     var id = b.getAttribute('data-buka');
     if (window.PdAkses) PdAkses.simpan(id, b.getAttribute('data-kode'));   // bukti kepemilikan untuk success.html
-    location.href = 'success.html?order_id=' + encodeURIComponent(id);
+    // Menunggu pembayaran -> pending.html (bayar lanjut / batal / kedaluwarsa otomatis); lainnya -> success.html.
+    location.href = (b.getAttribute('data-tujuan') === 'pending' ? 'pending.html' : 'success.html') + '?order_id=' + encodeURIComponent(id);
   });
 
   /* ── Profil ──────────────────────────────────────────────────── */

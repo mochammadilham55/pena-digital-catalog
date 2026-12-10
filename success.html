@@ -110,9 +110,12 @@ function mintaVerifikasi(galat, nilai) {
 async function loadOrder(kontak) {
   if (!orderId) { renderError('Order ID tidak ditemukan.'); return; }
 
-  // Polling — tunggu webhook Midtrans (maks 10x, setiap 2 detik)
+  // Polling — tunggu webhook Midtrans (maks 10x, setiap 2 detik), HANYA bila halaman dibuka tepat
+  // setelah membayar (alamat dari checkout/Midtrans membawa status). Dibuka dari Akun saya atau
+  // tautan biasa: cukup sekali cek, supaya pesanan yang belum dibayar tidak memutar spinner ±25 detik.
+  const dariBayar = params.has('status') || params.has('transaction_status') || params.has('status_code');
   let order = null;
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < (dariBayar ? 10 : 1); i++) {
     try {
       const d = await PdAkses.ambil(`${API}/midtrans/order/${encodeURIComponent(orderId)}`, orderId, { kontak });
       if (d.status === 'verification_required') { mintaVerifikasi(d.reason === 'missing' ? '' : d.message, kontak); return; }
@@ -125,6 +128,7 @@ async function loadOrder(kontak) {
         if (['paid','settlement','capture'].includes(d.payment_status)) break;
       }
     } catch {}
+    if (!dariBayar) break;
     await new Promise(r => setTimeout(r, 2000));
   }
 
