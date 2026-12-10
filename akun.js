@@ -18,9 +18,12 @@
     try { var s = ingat ? localStorage : sessionStorage; s.setItem(K_TOKEN, token); s.setItem(K_INFO, JSON.stringify(akun)); } catch (e) {}
   }
   function info() { try { return JSON.parse(baca(K_INFO) || 'null'); } catch (e) { return null; } }
+  function diingat() { try { return !!localStorage.getItem(K_TOKEN); } catch (e) { return false; } }
+  /* Perbarui data akun (dan token bila ada yang baru) tanpa mengubah pilihan "Ingat saya". */
+  function perbarui(token, akun) { var t = token || baca(K_TOKEN); if (t) simpan(t, akun || info(), diingat()); }
 
-  function api(jalur, body) {
-    var opsi = { method: body ? 'POST' : 'GET', headers: {} };
+  function api(jalur, body, metode) {
+    var opsi = { method: metode || (body ? 'POST' : 'GET'), headers: {} };
     if (body) { opsi.headers['Content-Type'] = 'application/json'; opsi.body = JSON.stringify(body); }
     var t = baca(K_TOKEN);
     if (t) opsi.headers.Authorization = 'Bearer ' + t;
@@ -43,7 +46,7 @@
   }
 
   window.PDAkun = { api: api, simpan: simpan, keluar: keluar, info: info, masuk: function () { return !!baca(K_TOKEN); },
-    token: function () { return baca(K_TOKEN); }, lupakan: hapus, tujuanKembali: tujuanKembali };
+    token: function () { return baca(K_TOKEN); }, lupakan: hapus, tujuanKembali: tujuanKembali, perbarui: perbarui, diingat: diingat };
 
   /* ── Widget header ─────────────────────────────────────────────── */
   var CSS = '' +
@@ -92,8 +95,9 @@
         '<span class="pd-akun-nama">' + esc(a.nama) + '</span><span aria-hidden="true">▾</span></button>' +
       '<div class="pd-akun-menu" role="menu" hidden>' +
         '<div class="pd-akun-kepala"><b>' + esc(a.nama) + '</b><span>' + esc(a.email) + '</span></div>' +
-        '<a role="menuitem" href="index.html#lookupCard">Ambil link pesanan</a>' +
-        '<a role="menuitem" href="lupa-sandi.html">Ganti kata sandi</a>' +
+        '<a role="menuitem" href="akun.html#pesanan">Pesanan saya</a>' +
+        '<a role="menuitem" href="akun.html#profil">Profil</a>' +
+        '<a role="menuitem" href="akun.html#keamanan">Keamanan &amp; akun</a>' +
         '<button type="button" role="menuitem" class="pd-keluar">Keluar</button></div>';
     var tombol = wadah.querySelector('.pd-akun-tombol'), menu = wadah.querySelector('.pd-akun-menu');
     function atur(buka) { menu.hidden = !buka; tombol.setAttribute('aria-expanded', String(buka)); }
@@ -118,9 +122,7 @@
     gambar(w);
     if (baca(K_TOKEN)) {                       // pastikan sesi masih berlaku (sandi diganti di perangkat lain, dll.)
       api('/saya').then(function (d) {
-        var t = baca(K_TOKEN), ingat = false;
-        try { ingat = !!localStorage.getItem(K_TOKEN); } catch (e) {}
-        simpan(t, d.akun, ingat); gambar(w); kabari();
+        perbarui(null, d.akun); gambar(w); kabari();
       }).catch(function (e) { if (e.status === 401) { hapus(); gambar(w); kabari(); } });
     }
   }
