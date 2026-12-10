@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="akun.css">
 </head>
-<body data-tanpa-akun>
+<body data-tanpa-akun class="hal-akun">
 <header class="akun-header"><div class="wrap">
   <a class="akun-merek" href="index.html"><img src="https://res.cloudinary.com/dnksb0xpy/image/upload/v1782532301/6e9671ed-082b-4fe0-a7a0-6cec31b30e92_ruxq3l.jpg" alt=""><span>PenaDigital<small>PERANGKAT AJAR DIGITAL</small></span></a>
   <nav class="kanan"><a href="index.html">Belanja</a><a href="cart.html">Keranjang</a></nav>
@@ -30,7 +30,7 @@
         <p class="ket">Pesanan yang dibuat saat Anda masuk, serta pesanan lama dengan email akun ini. Tekan <b>Lihat link</b> untuk membuka link produk kapan saja.</p>
         <div class="saring" role="group" aria-label="Saring pesanan">
           <button type="button" data-jenis="semua">Semua</button>
-          <button type="button" data-jenis="tertunda">Menunggu pembayaran <span class="hitung" id="hitungTertunda" hidden></span></button>
+          <button type="button" data-jenis="tertunda">Belum dibayar <span class="hitung" id="hitungTertunda" hidden></span></button>
           <button type="button" data-jenis="lunas">Lunas</button>
         </div>
         <p class="galat" id="g-pesanan" hidden></p>
@@ -79,8 +79,9 @@
       return '<li>' + esc(i.nama) + (i.variasi ? ' — ' + esc(i.variasi) : '') + (i.qty > 1 ? ' ×' + i.qty : '') + '</li>';
     }).join('');
     var aksi = o.lunas ? 'Lihat link' : (o.status === 'pending' && !o.kedaluwarsa ? 'Lihat / bayar' : 'Lihat detail');
-    return '<div class="psn"><div class="psn-atas"><span class="psn-no">' + esc(o.id) + '</span>' + lencana(o) + '</div>' +
-      '<span class="psn-tgl">' + esc(tgl(o.created_at)) + '</span><ul>' + isi + '</ul>' +
+    // Baris atas: tanggal + status (pendek, muat satu baris di HP); nomor pesanan di bawahnya.
+    return '<div class="psn"><div class="psn-atas"><span class="psn-tgl">' + esc(tgl(o.created_at)) + '</span>' + lencana(o) + '</div>' +
+      '<span class="psn-no">No. ' + esc(o.id) + '</span><ul>' + isi + '</ul>' +
       '<div class="psn-bawah"><span class="psn-total">' + rp(o.total) + '</span>' +
       '<button type="button" class="tbl ' + (o.lunas ? 'tbl-utama' : 'tbl-garis') + '" data-buka="' + esc(o.id) + '" data-kode="' + esc(o.access_code) + '" data-tujuan="' + (o.status === 'pending' ? 'pending' : 'success') + '">' + aksi + '</button></div></div>';
   }

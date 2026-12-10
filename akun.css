@@ -95,3 +95,38 @@ a{color:var(--navy);}
 .saring button{border:1.5px solid var(--line);background:#fff;color:var(--ink-soft);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
 .saring button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff;}
 .hitung{background:var(--orange);color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;}
+
+/* ── Tampilan HP (prioritas): akun.html & pesanan.html ─────────────────────── */
+.aksi-baris{display:flex;gap:8px;flex-wrap:wrap;}
+.psn-atas .lencana{flex-shrink:0;}
+.psn-no{font-size:12.5px;font-weight:700;color:var(--ink-soft);}
+@media (max-width:560px){
+  .hal-akun main{padding:12px 10px 32px;}
+  .as{gap:12px;}
+  .as-kepala{gap:12px;padding:0 4px;}
+  .as-kepala>div{min-width:0;}
+  .as-avatar{width:44px;height:44px;font-size:16px;}
+  .as-kepala h1{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .as-kepala p{font-size:12.5px;word-break:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  /* Tab terbagi rata dan menempel di atas saat digulir */
+  .as-tab{position:sticky;top:0;z-index:5;background:var(--cream);gap:0;margin:0 -10px;padding:0 4px;}
+  .as-tab a{flex:1;text-align:center;padding:13px 2px 11px;font-size:13px;}
+  .kartu{padding:16px 14px;border-radius:12px;gap:12px;}
+  .kartu h2{font-size:15.5px;}
+  .kartu .ket{font-size:12.5px;}
+  /* Saringan satu baris, bisa digeser */
+  .saring{flex-wrap:nowrap;overflow-x:auto;margin:0 -14px;padding:0 14px 2px;scrollbar-width:none;}
+  .saring::-webkit-scrollbar{display:none;}
+  .saring button{flex-shrink:0;padding:8px 13px;}
+  .psn{padding:12px;gap:6px;}
+  .psn-atas{flex-wrap:nowrap;}
+  .psn ul{font-size:13px;padding-left:16px;}
+  .psn-bawah{flex-wrap:nowrap;}
+  .psn-total{font-size:15px;}
+  .tbl{min-height:42px;}
+  /* Tombol utama selebar layar, mudah ditekan jempol */
+  .kartu form .tbl, form.kartu .tbl, #muatLagi, .aksi-baris .tbl{width:100%;}
+  .aksi-baris{flex-direction:column;}
+  .isian input[type=text],.isian input[type=email],.isian input[type=tel],.isian input[type=password]{font-size:16px;padding:12px;}
+  .kosong{padding:20px 6px;}
+}
