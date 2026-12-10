@@ -56,6 +56,10 @@
 .bahaya h2{color:var(--red);}
 .cek-baris{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.5;}
 .cek-baris input{margin-top:3px;flex-shrink:0;}
+.saring{display:flex;gap:6px;flex-wrap:wrap;}
+.saring button{border:1.5px solid var(--line);background:#fff;color:var(--ink-soft);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
+.saring button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff;}
+.hitung{background:var(--orange);color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;}
 </style>
 </head>
 <body data-tanpa-akun>
@@ -80,6 +84,11 @@
       <div class="kartu">
         <h2>Pesanan saya</h2>
         <p class="ket">Pesanan yang dibuat saat Anda masuk, serta pesanan lama dengan email akun ini. Tekan <b>Lihat link</b> untuk membuka link produk kapan saja.</p>
+        <div class="saring" role="group" aria-label="Saring pesanan">
+          <button type="button" data-jenis="semua">Semua</button>
+          <button type="button" data-jenis="tertunda">Menunggu pembayaran <span class="hitung" id="hitungTertunda" hidden></span></button>
+          <button type="button" data-jenis="lunas">Lunas</button>
+        </div>
         <p class="galat" id="g-pesanan" hidden></p>
         <div id="daftarPesanan" style="display:grid;gap:10px"><p class="kosong">Memuat pesanan...</p></div>
         <button type="button" class="tbl tbl-garis" id="muatLagi" hidden>Muat lebih banyak</button>
@@ -179,9 +188,15 @@
   kepala(PDAkun.info() || {});
 
   /* ── Tab ─────────────────────────────────────────────────────── */
-  var TAB = ['pesanan', 'profil', 'keamanan'], dimuat = {};
+  var TAB = ['pesanan', 'profil', 'keamanan'], dimuat = {}, jenis = 'semua';
   function bukaTab() {
-    var t = location.hash.slice(1); if (TAB.indexOf(t) < 0) t = 'pesanan';
+    var t = location.hash.slice(1);
+    if (t === 'tertunda' || t === 'pesanan') {           // #tertunda = Pesanan saya, saringan Menunggu pembayaran
+      var j = t === 'tertunda' ? 'tertunda' : (dimuat.pesanan ? jenis : 'semua');
+      if (dimuat.pesanan && j !== jenis) { jenis = j; muatPesanan(1); } else jenis = j;
+      t = 'pesanan';
+    }
+    if (TAB.indexOf(t) < 0) t = 'pesanan';
     TAB.forEach(function (n) { el('t-' + n).hidden = n !== t; });
     document.querySelectorAll('.as-tab a').forEach(function (a) {
       if (a.dataset.tab === t) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -194,7 +209,8 @@
   var hal = 1;
   function lencana(o) {
     if (o.lunas) return '<span class="lencana l-lunas">Lunas</span>';
-    if (o.status === 'pending') return '<span class="lencana l-tunggu">Menunggu pembayaran</span>';
+    if (o.status === 'pending' && !o.kedaluwarsa) return '<span class="lencana l-tunggu">Menunggu pembayaran</span>';
+    if (o.status === 'pending') return '<span class="lencana l-batal">Kedaluwarsa</span>';
     if (o.status === 'expire') return '<span class="lencana l-batal">Kedaluwarsa</span>';
     return '<span class="lencana l-batal">Dibatalkan</span>';
   }
@@ -202,7 +218,7 @@
     var isi = (o.items || []).map(function (i) {
       return '<li>' + esc(i.nama) + (i.variasi ? ' — ' + esc(i.variasi) : '') + (i.qty > 1 ? ' ×' + i.qty : '') + '</li>';
     }).join('');
-    var aksi = o.lunas ? 'Lihat link' : (o.status === 'pending' ? 'Lihat / bayar' : 'Lihat detail');
+    var aksi = o.lunas ? 'Lihat link' : (o.status === 'pending' && !o.kedaluwarsa ? 'Lihat / bayar' : 'Lihat detail');
     return '<div class="psn"><div class="psn-atas"><span class="psn-no">' + esc(o.id) + '</span>' + lencana(o) + '</div>' +
       '<span class="psn-tgl">' + esc(tgl(o.created_at)) + '</span><ul>' + isi + '</ul>' +
       '<div class="psn-bawah"><span class="psn-total">' + rp(o.total) + '</span>' +
@@ -210,11 +226,19 @@
   }
   function muatPesanan(n) {
     pesan('g-pesanan', ''); el('muatLagi').disabled = true;
-    api('/pesanan?hal=' + n).then(function (d) {
+    document.querySelectorAll('.saring button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.jenis === jenis)); });
+    if (n === 1) el('daftarPesanan').innerHTML = '<p class="kosong">Memuat pesanan...</p>';
+    var diminta = jenis;
+    api('/pesanan?hal=' + n + '&jenis=' + diminta).then(function (d) {
+      if (diminta !== jenis) return;                       // saringan sudah diganti sebelum jawaban datang
       var wadah = el('daftarPesanan');
+      var h = el('hitungTertunda'); h.textContent = d.tertunda; h.hidden = !d.tertunda;
       if (n === 1) wadah.innerHTML = '';
       if (n === 1 && !d.pesanan.length) {
-        wadah.innerHTML = '<p class="kosong">Belum ada pesanan di akun ini.<br>Pesanan berikutnya yang Anda buat saat masuk akan muncul di sini.<br><a class="tbl tbl-utama" style="margin-top:12px" href="index.html">Mulai belanja</a></p>';
+        wadah.innerHTML = jenis === 'tertunda'
+          ? '<p class="kosong">Tidak ada pembayaran yang tertunda.<br>Pesanan yang belum dibayar lebih dari 3 jam otomatis kedaluwarsa.</p>'
+          : jenis === 'lunas' ? '<p class="kosong">Belum ada pesanan lunas di akun ini.</p>'
+          : '<p class="kosong">Belum ada pesanan di akun ini.<br>Pesanan berikutnya yang Anda buat saat masuk akan muncul di sini.<br><a class="tbl tbl-utama" style="margin-top:12px" href="index.html">Mulai belanja</a></p>';
       } else {
         wadah.insertAdjacentHTML('beforeend', d.pesanan.map(kartuPesanan).join(''));
       }
@@ -225,6 +249,11 @@
     }).then(function () { el('muatLagi').disabled = false; });
   }
   el('muatLagi').addEventListener('click', function () { muatPesanan(hal + 1); });
+  document.querySelector('.saring').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-jenis]'); if (!b || b.dataset.jenis === jenis) return;
+    jenis = b.dataset.jenis; muatPesanan(1);
+    history.replaceState(null, '', jenis === 'tertunda' ? '#tertunda' : '#pesanan');
+  });
   el('daftarPesanan').addEventListener('click', function (e) {
     var b = e.target.closest('[data-buka]'); if (!b) return;
     var id = b.getAttribute('data-buka');

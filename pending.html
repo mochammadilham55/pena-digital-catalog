@@ -114,6 +114,7 @@ header{background:var(--navy);padding:14px 20px;display:flex;align-items:center;
 
   <!-- AUTO DETECTED -->
   <div id="auto-detected"></div>
+  <div id="akun-tertunda" hidden></div>
 
   <!-- SEARCH MANUAL -->
   <div class="search-card">
@@ -527,6 +528,16 @@ document.getElementById('input-order-id').addEventListener('keydown', e => {
 });
 
 // Init
+// Pembeli yang masuk: pembayaran tertundanya tercatat di akun -> tautan ke daftar di Akun saya.
+document.addEventListener('DOMContentLoaded', function () {
+  if (!(window.PDAkun && PDAkun.masuk())) return;
+  const a = document.getElementById('akun-tertunda');
+  a.innerHTML = '<a class="auto-banner" href="akun.html#tertunda" style="text-decoration:none;color:inherit">' +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>' +
+    '<div class="auto-banner-text">Anda sedang masuk. Semua pembayaran tertunda di akun Anda ada di <strong>Pesanan saya → Menunggu pembayaran</strong>.</div></a>';
+  a.hidden = false;
+});
+
 // Dibuka dari Akun saya (pending.html?order_id=...): langsung tampilkan pesanan itu.
 // Kode akses sudah disimpan akun.html lewat PdAkses, jadi tidak perlu verifikasi ulang.
 (function () {

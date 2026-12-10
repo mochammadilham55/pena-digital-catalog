@@ -108,9 +108,23 @@
   }
 
   /* Beri tahu halaman (mis. checkout) bahwa data/sesi akun baru saja diperbarui atau berakhir. */
-  function kabari() { try { document.dispatchEvent(new Event('pdakun')); } catch (e) {} }
+  function kabari() { aturTautanTertunda(); try { document.dispatchEvent(new Event('pdakun')); } catch (e) {} }
+
+  /* "Pembayaran Tertunda": pembeli yang masuk diarahkan ke daftar tertunda di akunnya (tercatat di database),
+     tamu tetap ke pending.html (cari dengan nomor pesanan / pesanan terakhir di perangkat ini). */
+  function aturTautanTertunda() {
+    var masuk = !!baca(K_TOKEN);
+    // Hanya menu "Pembayaran Tertunda" (menu samping & footer). Tombol "Lanjutkan" pada banner pesanan terakhir
+    // tetap ke pending.html karena pesanan itu bisa saja pesanan tamu yang tidak ada di akun.
+    document.querySelectorAll('a[href="pending.html"], a[data-tertunda]').forEach(function (a) {
+      if (!a.hasAttribute('data-tertunda') && a.textContent.trim() !== 'Pembayaran Tertunda') return;
+      a.setAttribute('data-tertunda', '1');
+      a.setAttribute('href', masuk ? 'akun.html#tertunda' : 'pending.html');
+    });
+  }
 
   function pasang() {
+    aturTautanTertunda();
     if (document.body.hasAttribute('data-tanpa-akun')) return;
     var header = document.querySelector('header');
     var keranjang = header && header.querySelector('a[href="cart.html"]');
