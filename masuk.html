@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Masuk — Pena Digital</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/jpeg" href="https://res.cloudinary.com/dnksb0xpy/image/upload/v1782532301/6e9671ed-082b-4fe0-a7a0-6cec31b30e92_ruxq3l.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="akun.css">
+</head>
+<body data-tanpa-akun>
+<header class="akun-header"><div class="wrap">
+  <a class="akun-merek" href="index.html"><img src="https://res.cloudinary.com/dnksb0xpy/image/upload/v1782532301/6e9671ed-082b-4fe0-a7a0-6cec31b30e92_ruxq3l.jpg" alt=""><span>PenaDigital<small>PERANGKAT AJAR DIGITAL</small></span></a>
+</div></header>
+<main>
+  <form class="akun-kartu" id="form" novalidate>
+    <h1>Masuk</h1>
+    <p class="sub">Masuk ke akun pembeli Pena Digital.</p>
+    <p class="galat" id="galat" role="alert" hidden></p>
+    <div><label for="email">Email</label><input type="email" id="email" required autocomplete="username"></div>
+    <div><label for="sandi">Kata sandi</label>
+      <div class="sandi"><input type="password" id="sandi" required autocomplete="current-password"><button type="button" data-lihat="sandi">Lihat</button></div></div>
+    <div class="baris"><label class="cek"><input type="checkbox" id="ingat"> Ingat saya</label><a href="lupa-sandi.html">Lupa kata sandi?</a></div>
+    <button class="utama" id="kirim" type="submit">Masuk</button>
+    <p class="tengah">Belum punya akun? <a href="daftar.html"><b>Daftar sekarang</b></a></p>
+    <p class="tengah"><a href="index.html">Kembali ke toko</a></p>
+  </form>
+</main>
+<script src="akun.js"></script>
+<script src="akun-form.js"></script>
+<script>
+if (PDAkun.masuk()) location.replace('index.html');
+formAkun(async function () {
+  var d = await PDAkun.api('/masuk', { email: nilai('email'), sandi: el('sandi').value, ingat: el('ingat').checked });
+  PDAkun.simpan(d.token, d.akun, el('ingat').checked);
+  location.href = 'index.html';
+}, 'Memproses...');
+</script>
+</body>
+</html>

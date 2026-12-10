@@ -1,0 +1,37 @@
+/* Halaman masuk / daftar / lupa sandi pembeli (2026-12-10) */
+:root{--navy:#1B3A6B;--navy-dark:#12294D;--navy-tint:#E8EDF5;--orange:#E07B2A;--orange-dark:#B9631E;--cream:#F5EFE6;--paper:#fff;
+  --line:#E4DBC9;--ink:#24211b;--ink-soft:#6b6459;--red:#B3392C;--red-bg:#FAEBE8;}
+*{box-sizing:border-box;}
+body{margin:0;min-height:100vh;background:var(--cream);color:var(--ink);font-family:'Plus Jakarta Sans',system-ui,sans-serif;display:flex;flex-direction:column;}
+.akun-header{background:#fff;border-bottom:1px solid var(--line);}
+.akun-header .wrap{max-width:1140px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;}
+.akun-merek{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--navy);font-weight:800;}
+.akun-merek img{width:38px;height:38px;border-radius:8px;object-fit:cover;}
+.akun-merek small{display:block;font-size:10.5px;font-weight:700;color:var(--orange-dark);letter-spacing:.04em;}
+main{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;}
+.akun-kartu{width:100%;max-width:410px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:26px 24px;
+  box-shadow:0 6px 24px rgba(27,58,107,.08);display:grid;gap:14px;}
+.akun-kartu h1{margin:0;text-align:center;color:var(--navy);font-size:22px;}
+.akun-kartu .sub{margin:0;text-align:center;font-size:13.5px;color:var(--ink-soft);}
+.akun-kartu .langkah{margin:0;text-align:center;font-size:12.5px;font-weight:700;color:var(--orange-dark);}
+.akun-kartu label{display:block;font-size:13.5px;font-weight:700;margin-bottom:6px;}
+.akun-kartu input[type=email],.akun-kartu input[type=text],.akun-kartu input[type=password]{width:100%;padding:11px 12px;border:1px solid var(--line);
+  border-radius:9px;font:inherit;font-size:14.5px;background:#fff;color:var(--ink);}
+.akun-kartu input:focus{outline:2px solid var(--navy-tint);border-color:var(--navy);}
+.sandi{position:relative;}
+.sandi input{padding-right:64px!important;}
+.sandi button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--navy);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;padding:6px;}
+.input-kode{font-size:26px!important;letter-spacing:.45em;text-align:center;font-weight:800;}
+.kode-info{margin:0;background:var(--navy-tint);border-radius:9px;padding:10px 12px;font-size:13px;line-height:1.5;}
+.baris{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:13.5px;}
+.cek{display:flex!important;align-items:center;gap:8px;font-weight:600!important;margin:0!important;}
+.utama{width:100%;padding:12px;border:0;border-radius:9px;background:var(--orange);color:#fff;font:inherit;font-weight:800;font-size:15px;cursor:pointer;}
+.utama:hover{background:var(--orange-dark);}
+.utama:disabled{opacity:.55;cursor:not-allowed;}
+.tautan{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--navy);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+.tautan:hover{color:var(--orange-dark);}
+.tengah{margin:0;text-align:center;font-size:13.5px;}
+.kecil{margin:0;font-size:12.5px;color:var(--ink-soft);}
+.galat{margin:0;background:var(--red-bg);color:var(--red);border:1px solid var(--red);border-radius:9px;padding:10px 12px;font-size:13.5px;font-weight:600;}
+.galat[hidden],[hidden]{display:none!important;}
+a{color:var(--navy);}

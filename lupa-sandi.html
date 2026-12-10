@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lupa kata sandi — Pena Digital</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/jpeg" href="https://res.cloudinary.com/dnksb0xpy/image/upload/v1782532301/6e9671ed-082b-4fe0-a7a0-6cec31b30e92_ruxq3l.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="akun.css">
+</head>
+<body data-tanpa-akun>
+<header class="akun-header"><div class="wrap">
+  <a class="akun-merek" href="index.html"><img src="https://res.cloudinary.com/dnksb0xpy/image/upload/v1782532301/6e9671ed-082b-4fe0-a7a0-6cec31b30e92_ruxq3l.jpg" alt=""><span>PenaDigital<small>PERANGKAT AJAR DIGITAL</small></span></a>
+</div></header>
+<main>
+  <form class="akun-kartu" id="form" novalidate>
+    <h1 id="judul">Lupa kata sandi</h1>
+    <p class="sub" id="sub">Masukkan email akun Anda. Kami kirim kode untuk membuat kata sandi baru.</p>
+    <p class="langkah" id="langkah" hidden>Langkah 2 dari 2 · Kata sandi baru</p>
+    <p class="galat" id="galat" role="alert" hidden></p>
+    <div id="l1"><label for="email">Email</label><input type="email" id="email" required autocomplete="username"></div>
+    <div id="l2" hidden style="display:grid;gap:12px">
+      <p class="kode-info">Bila <b id="ke-email"></b> terdaftar, kode 6 digit sudah dikirim ke sana. Periksa juga folder Spam/Promosi. Kode berlaku 10 menit.</p>
+      <div><label for="kode">Kode verifikasi</label><input type="text" id="kode" class="input-kode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"></div>
+      <p class="kecil"><button type="button" class="tautan" id="ulang">Kirim ulang kode</button> <span id="info-ulang"></span></p>
+      <div><label for="sandi">Kata sandi baru (minimal 8 karakter)</label>
+        <div class="sandi"><input type="password" id="sandi" minlength="8" maxlength="72" autocomplete="new-password"><button type="button" data-lihat="sandi">Lihat</button></div></div>
+      <div><label for="ulangi">Ulangi kata sandi baru</label>
+        <div class="sandi"><input type="password" id="ulangi" minlength="8" maxlength="72" autocomplete="new-password"><button type="button" data-lihat="ulangi">Lihat</button></div></div>
+      <p class="kecil"><button type="button" class="tautan" id="ubah">Ganti email</button></p>
+    </div>
+    <button class="utama" id="kirim" type="submit" data-teks="Kirim kode">Kirim kode</button>
+    <p class="tengah"><a href="masuk.html">Kembali ke halaman masuk</a></p>
+  </form>
+</main>
+<script src="akun.js"></script>
+<script src="akun-form.js"></script>
+<script>
+var tahap = 1;
+var sudah = PDAkun.info();
+if (sudah && PDAkun.masuk()) { el('email').value = sudah.email; el('judul').textContent = 'Ganti kata sandi'; }
+function keTahap(n) {
+  tahap = n;
+  el('l1').hidden = n !== 1; el('l2').hidden = n !== 2; el('langkah').hidden = n !== 2; el('sub').hidden = n !== 1;
+  el('email').required = n === 1; ['kode', 'sandi', 'ulangi'].forEach(function (i) { el(i).required = n === 2; });
+  var t = n === 1 ? 'Kirim kode' : 'Simpan sandi baru & masuk';
+  el('kirim').dataset.teks = t; el('kirim').textContent = t;
+}
+function mintaKode() { return PDAkun.api('/kode', { email: nilai('email'), tujuan: 'lupa' }); }
+el('kode').addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 6); });
+el('ubah').addEventListener('click', function () { tampilGalat(''); el('kode').value = ''; keTahap(1); });
+formAkun(async function () {
+  if (tahap === 1) {
+    var d = await mintaKode();
+    el('ke-email').textContent = nilai('email');
+    keTahap(2); el('kode').focus();
+    hitungMundur(el('ulang'), d.jeda_detik || 60, mintaKode);
+    return;
+  }
+  if (!/^\d{6}$/.test(el('kode').value)) throw new Error('Isi 6 digit kode dari email.');
+  if (el('sandi').value !== el('ulangi').value) throw new Error('Ulangi kata sandi baru tidak sama.');
+  var r = await PDAkun.api('/lupa-sandi', { email: nilai('email'), kode: el('kode').value, sandi_baru: el('sandi').value });
+  PDAkun.simpan(r.token, r.akun, false);
+  location.href = 'index.html';
+}, 'Memproses...');
+</script>
+</body>
+</html>
