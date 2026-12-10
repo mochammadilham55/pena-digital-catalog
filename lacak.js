@@ -1,6 +1,6 @@
 /* ════════════════════════════════════════════════════════════════════
    PELACAKAN PENGUNJUNG TOKO — dipakai bersama oleh halaman toko
-   (index, produk, cart, checkout). Hasilnya tampil di insight.html.
+   (index, produk, cart, checkout). Hasilnya tampil di menu Insight Toko panel admin (pena-digital-frontend).
 
    Yang dikirim: id acak buatan browser + jenis kejadian. TIDAK ada nama,
    email, alamat IP, atau apa pun yang bisa mengenali orangnya.

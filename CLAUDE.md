@@ -43,7 +43,7 @@ Pembeli pilih produk → cart → checkout → Midtrans Snap popup
 
 **Mode Maintenance (toggle admin, tanpa redeploy):**
 ```
-Admin nyalain switch di admin.html → PUT /api/public/maintenance
+Admin nyalain switch di panel admin (menu Katalog Toko) → PUT /api/public/maintenance
 → disimpan di tabel app_settings (key='maintenance')
 
 Dicek di 2 titik, masing-masing independen:
@@ -69,16 +69,12 @@ pena-digital-catalog/
 ├── success.html        # Halaman setelah bayar: tampilkan link / hubungi admin
 ├── pending.html        # Pembayaran tertunda: countdown 3 jam + tombol batalkan
 │
-├── admin.html          # Admin: kelola katalog produk (CRUD) + toggle mode maintenance
-├── orders.html         # Admin: riwayat pesanan Midtrans + rekap keuangan + kirim link manual
-├── referral.html       # Admin: kelola kode diskon referral
 ├── maintenance.html    # Halaman "sedang maintenance" -- tujuan redirect saat fitur cari/beli dimatikan admin
 │
 ├── contact.html        # Halaman kontak (wajib Midtrans)
 ├── tnc.html            # Syarat & Ketentuan (wajib Midtrans)
 ├── refund.html         # Kebijakan pengembalian dana (wajib Midtrans)
 │
-├── insight.html        # Admin: insight website (pengunjung + penjualan)
 ├── lacak.js            # Pelacakan pengunjung, dipakai bersama halaman toko
 │
 ├── manifest.json       # PWA manifest
@@ -228,6 +224,12 @@ status_aksi     TEXT    -- diupdate ke 'TERKIRIM' saat pembeli ambil link sendir
 ---
 
 ## 🔐 Autentikasi Admin
+
+> **2026-12-10:** halaman admin `admin.html`, `orders.html`, `insight.html`, dan `referral.html`
+> DIHAPUS dari repo ini. Semua fitur admin pindah ke panel admin `pena-digital-frontend`
+> (menu Katalog Toko, Pesanan Web, Insight Toko, Referral) dengan login akun pribadi.
+> Repo ini sekarang hanya berisi halaman untuk pembeli. Catatan di bawah tentang sandi bersama
+> adalah riwayat; jalurnya akan dimatikan di backend setelah masa pantau 14 hari.
 
 - **Satu password** untuk semua halaman admin (`admin.html`, `orders.html`, `referral.html`)
 - Password disimpan di environment variable backend: `ADMIN_SECRET`
