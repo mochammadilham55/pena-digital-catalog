@@ -44,16 +44,16 @@
       visitor_id: visitorId,
       produk_id: (typeof produkId === 'number' && !isNaN(produkId)) ? produkId : undefined
     });
+    /* JANGAN pakai navigator.sendBeacon di sini. Backend ada di domain lain dan
+       membaca JSON; Chrome membuang beacon lintas domain bertipe application/json
+       tanpa galat (sendBeacon tetap mengembalikan true), sehingga kunjungan dan
+       klik produk tidak tercatat (ditemukan 2026-12-10). fetch biasa melakukan
+       preflight CORS dengan benar; keepalive menjaga kiriman saat halaman ditutup. */
     try {
-      /* sendBeacon bertahan walau halaman langsung ditutup; fetch jadi cadangan. */
-      if (navigator.sendBeacon) {
-        navigator.sendBeacon(API + '/lacak', new Blob([body], { type: 'application/json' }));
-      } else {
-        fetch(API + '/lacak', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: body, keepalive: true
-        }).catch(function () {});
-      }
+      fetch(API + '/lacak', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: body, keepalive: true, credentials: 'omit'
+      }).catch(function () {});
     } catch (e) { /* diabaikan */ }
   }
 
