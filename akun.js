@@ -35,7 +35,71 @@
     }, function () { throw new Error('Tidak dapat terhubung ke server. Periksa koneksi internet Anda.'); });
   }
 
-  function keluar() { hapus(); location.href = 'index.html'; }
+  function keluar() {
+    // Keranjang sudah tersimpan di akun: kirim perubahan terakhir yang belum terkirim, lalu kosongkan keranjang browser ini.
+    var sk = bacaSink(), t = baca(K_TOKEN), lokal = bacaCart();
+    if (t && sk && teks(lokal) !== sk.h) {
+      try { fetch(API + '/keranjang', { method: 'PUT', keepalive: true, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t },
+        body: JSON.stringify({ items: lokal }) }).catch(function () {}); } catch (e) {}
+    }
+    if (sk) { try { localStorage.removeItem(K_CART); } catch (e) {} }
+    lupakan(); location.href = 'index.html';
+  }
+  function lupakan() { hapus(); try { localStorage.removeItem(K_SINK); } catch (e) {} }
+
+  /* ── Keranjang di akun (tahap 5) ──────────────────────────────────
+     pd_cart tetap sumber tampilan di semua halaman. Saat masuk, keranjang browser digabung dengan keranjang akun
+     (item dengan key sama tidak dobel). Selama masuk, perubahan di browser dikirim ke akun dan perubahan dari
+     perangkat lain diambil saat halaman dibuka / tab kembali aktif. checkout.html tidak disinkronkan (daftar
+     pesanannya dihitung sekali saat dibuka). pd_cart_sinkron = { akun, t: updated_at server, h: isi pd_cart saat sinkron }. */
+  var K_CART = 'pd_cart', K_SINK = 'pd_cart_sinkron', sedangSinkron = false;
+  function bacaCart() { try { var c = JSON.parse(localStorage.getItem(K_CART) || '[]'); return Array.isArray(c) ? c : []; } catch (e) { return []; } }
+  function teks(c) { return JSON.stringify(c || []); }
+  function bacaSink() { try { return JSON.parse(localStorage.getItem(K_SINK) || 'null'); } catch (e) { return null; } }
+  function tulisSink(akunId, t, c) { try { localStorage.setItem(K_SINK, JSON.stringify({ akun: akunId, t: t, h: teks(c) })); } catch (e) {} }
+  function gabungCart(utama, lain) {
+    var ada = {}, hasil = [];
+    utama.concat(lain).forEach(function (i) {
+      if (!i || typeof i !== 'object') return;
+      var k = i.key || JSON.stringify(i);
+      if (ada[k]) return;
+      ada[k] = 1; hasil.push(i);
+    });
+    // Pesanan custom (jenis khusus) dibeli sendirian: bila gabungan mencampurnya, pakai keranjang browser apa adanya.
+    if (hasil.length > 1 && hasil.some(function (i) { return i.jenis === 'khusus'; })) return utama.length ? utama : lain;
+    return hasil;
+  }
+  function terapkanCart(c) {
+    if (teks(c) === teks(bacaCart())) return;
+    try { if (c.length) localStorage.setItem(K_CART, teks(c)); else localStorage.removeItem(K_CART); } catch (e) {}
+    if (typeof window.renderCart === 'function') window.renderCart();
+    if (typeof window.updateCartBadge === 'function') window.updateCartBadge();
+  }
+  function bolehSinkron() { return !/checkout\.html$/.test(location.pathname); }
+  function sinkronCart(ulang) {
+    if ((sedangSinkron && !ulang) || !bolehSinkron()) return;
+    var a = info();
+    if (!baca(K_TOKEN) || !a || !a.id) return;
+    sedangSinkron = true;
+    return api('/keranjang').then(function (d) {
+      var sk = bacaSink(), lokal = bacaCart(), server = Array.isArray(d.items) ? d.items : [];
+      var baru = !sk || sk.akun !== a.id;
+      var lokalUbah = baru || teks(lokal) !== sk.h, serverUbah = baru || d.updated_at !== sk.t;
+      var hasil = lokalUbah && serverUbah ? gabungCart(lokal, server) : (serverUbah ? server : lokal);
+      terapkanCart(hasil);
+      if (teks(hasil) === teks(server) && d.updated_at) { tulisSink(a.id, d.updated_at, hasil); return; }
+      return api('/keranjang', { items: hasil, dasar: d.updated_at }, 'PUT').then(function (w) { tulisSink(a.id, w.updated_at, hasil); });
+    }).catch(function (e) {
+      if (e.status === 409 && !ulang) return sinkronCart(true);   // diubah perangkat lain di sela-sela: ambil lagi, gabung, kirim ulang
+    }).then(function () { if (!ulang) sedangSinkron = false; });
+  }
+  /* Perubahan keranjang di halaman ini (tambah/hapus/ubah jumlah) dikirim ke akun. */
+  setInterval(function () {
+    var sk = bacaSink(), a = info();
+    if (sedangSinkron || !baca(K_TOKEN) || !sk || !a || sk.akun !== a.id) return;
+    if (teks(bacaCart()) !== sk.h) sinkronCart();
+  }, 2000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') sinkronCart(); });
 
   /* Tujuan setelah masuk/daftar: ?kembali=<halaman toko>. Hanya nama berkas .html di situs ini
      (bukan alamat luar, bukan //host) supaya tidak bisa dipakai mengalihkan pembeli ke situs lain. */
@@ -46,7 +110,7 @@
   }
 
   window.PDAkun = { api: api, simpan: simpan, keluar: keluar, info: info, masuk: function () { return !!baca(K_TOKEN); },
-    token: function () { return baca(K_TOKEN); }, lupakan: hapus, tujuanKembali: tujuanKembali, perbarui: perbarui, diingat: diingat };
+    token: function () { return baca(K_TOKEN); }, lupakan: lupakan, sinkronKeranjang: function () { return sinkronCart(); }, tujuanKembali: tujuanKembali, perbarui: perbarui, diingat: diingat };
 
   /* ── Widget header ─────────────────────────────────────────────── */
   var CSS = '' +
@@ -125,6 +189,7 @@
 
   function pasang() {
     aturTautanTertunda();
+    sinkronCart();
     if (document.body.hasAttribute('data-tanpa-akun')) return;
     var header = document.querySelector('header');
     var keranjang = header && header.querySelector('a[href="cart.html"]');
@@ -137,7 +202,7 @@
     if (baca(K_TOKEN)) {                       // pastikan sesi masih berlaku (sandi diganti di perangkat lain, dll.)
       api('/saya').then(function (d) {
         perbarui(null, d.akun); gambar(w); kabari();
-      }).catch(function (e) { if (e.status === 401) { hapus(); gambar(w); kabari(); } });
+      }).catch(function (e) { if (e.status === 401) { lupakan(); gambar(w); kabari(); } });
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pasang); else pasang();
