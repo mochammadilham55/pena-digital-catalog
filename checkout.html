@@ -232,6 +232,10 @@
   /* Akun pembeli: ajakan masuk sebelum bayar + info akun di Data Pembeli */
   .akun-info{font-size:12px; color:var(--ink-soft); background:var(--navy-tint); border-radius:8px; padding:8px 10px; margin-top:6px; line-height:1.5;}
   .akun-info b{color:var(--navy);}
+  .simpan-profil{display:flex; align-items:flex-start; gap:9px; padding:11px 12px; border-radius:var(--radius-s); background:var(--navy-tint); border:1.5px solid var(--line); font-size:12.5px; line-height:1.5; color:var(--ink-soft); cursor:pointer;}
+  .simpan-profil[hidden]{display:none;}
+  .simpan-profil input{margin-top:2px; width:16px; height:16px; flex-shrink:0; accent-color:var(--navy);}
+  .simpan-profil b{color:var(--navy);}
   .akun-info button{background:none; border:0; padding:0; font:inherit; font-weight:700; color:var(--navy); text-decoration:underline; cursor:pointer;}
   input[readonly]{background:var(--cream); color:var(--ink-soft);}
   .ajakan-latar{position:fixed; inset:0; background:rgba(18,41,77,.55); display:flex; align-items:center; justify-content:center; padding:16px; z-index:1000;}
@@ -373,6 +377,12 @@
               <p class="field-err-msg" id="errKota">Kota wajib diisi.</p>
             </div>
           </div>
+
+          <!-- Akun pembeli (tahap 4): tawarkan menyimpan WA / identitas yang berbeda dari profil akun -->
+          <label class="simpan-profil" id="simpanProfil" hidden>
+            <input type="checkbox" id="fSimpanProfil" checked>
+            <span id="simpanProfilTeks">Simpan ke profil akun</span>
+          </label>
         </div>
 
         <!-- RIGHT COLUMN -->
@@ -680,6 +690,7 @@ async function attemptPay(){
     window.PdAkses?.simpan(d.order_id, d.access_code);
     localStorage.setItem('pd_customer_wa', wa);
     if(perluIdentitas){ try { localStorage.setItem('pd_identitas', JSON.stringify(ambilIdentitas())); } catch {} }
+    await simpanKeProfil();
 
     if(!window.snap){ tampilGagalTransaksi('Modul pembayaran gagal dimuat. Muat ulang halaman ini.'); setTombolBayar(false); return; }
 
@@ -751,12 +762,66 @@ function siapkanAkun(){
     em.readOnly = false; info.hidden = true; info.innerHTML = '';
   }
 }
-document.addEventListener('pdakun', siapkanAkun);   // sesi dicek ulang oleh akun.js (bisa berakhir / data berubah)
+document.addEventListener('pdakun', () => { siapkanAkun(); cekBedaProfil(); });   // sesi dicek ulang oleh akun.js (bisa berakhir / data berubah)
+
+/* ── Akun pembeli tahap 4: checkout terisi dari profil + "Simpan ke profil" ──
+   Profil akun lebih diutamakan daripada data yang tersimpan di browser (pd_customer_wa, pd_identitas),
+   kecuali isian yang baru saja dipulihkan dari draf (pembeli kembali dari halaman masuk/daftar). */
+const IDT_FIELD = { sekolah:'fSekolah', guru:'fGuru', nip_guru:'fNipGuru', kepsek:'fKepsek', nip_kepsek:'fNipKepsek', kota:'fKota' };
+let profilAkun = null;
+async function muatProfilCheckout(dariDraf){
+  if(!(window.PDAkun && PDAkun.masuk())) return;
+  try { profilAkun = (await PDAkun.api('/profil')).akun || null; } catch { profilAkun = null; }
+  if(!profilAkun || !PDAkun.masuk()) return;
+  const isi = (id, val) => { const el = document.getElementById(id); if(val && (!dariDraf || !el.value.trim())) el.value = val; };
+  isi('fName', profilAkun.nama); isi('fWa', profilAkun.wa);
+  if(perluIdentitas && profilAkun.identitas){
+    const t = profilAkun.identitas;
+    Object.keys(IDT_FIELD).forEach(k => isi(IDT_FIELD[k], t[k]));
+  }
+  cekBedaProfil();
+}
+/* Bagian yang berbeda dari profil: WA dan (bila kartu identitas tampil) identitas guru. Isian kosong tidak dihitung. */
+function bedaProfil(){
+  if(!profilAkun || !(window.PDAkun && PDAkun.masuk())) return [];
+  const beda = [];
+  const wa = document.getElementById('fWa').value.trim();
+  if(wa && wa !== (profilAkun.wa || '')) beda.push('nomor WhatsApp');
+  if(perluIdentitas){
+    const t = profilAkun.identitas || {}, b = ambilIdentitas();
+    if(Object.keys(IDT_FIELD).some(k => b[k] && b[k] !== (t[k] || ''))) beda.push('identitas guru');
+  }
+  return beda;
+}
+function cekBedaProfil(){
+  const beda = bedaProfil(), baris = document.getElementById('simpanProfil');
+  baris.hidden = !beda.length;
+  if(beda.length) document.getElementById('simpanProfilTeks').innerHTML = `Simpan <b>${beda.join(' dan ')}</b> ini ke profil akun, supaya checkout berikutnya terisi otomatis.`;
+}
+['fWa', ...Object.values(IDT_FIELD)].forEach(id => document.getElementById(id).addEventListener('input', cekBedaProfil));
+/* Dipanggil setelah pesanan dibuat, sebelum Midtrans dibuka. Gagal menyimpan tidak menghalangi pembayaran. */
+async function simpanKeProfil(){
+  if(document.getElementById('simpanProfil').hidden || !document.getElementById('fSimpanProfil').checked) return;
+  const beda = bedaProfil(); if(!beda.length) return;
+  const t = Object.assign({}, profilAkun.identitas || {});
+  if(perluIdentitas){ const b = ambilIdentitas(); Object.keys(IDT_FIELD).forEach(k => { if(b[k]) t[k] = b[k]; }); }
+  const wa = document.getElementById('fWa').value.trim() || profilAkun.wa || '';
+  try {
+    const d = await Promise.race([
+      PDAkun.api('/profil', { nama: profilAkun.nama, wa, identitas: t }, 'PUT'),
+      new Promise((_, gagal) => setTimeout(() => gagal(new Error('lama')), 4000))
+    ]);
+    profilAkun = d.akun;
+    PDAkun.perbarui(null, { id: d.akun.id, nama: d.akun.nama, email: d.akun.email, wa: d.akun.wa });
+    cekBedaProfil();
+  } catch {}
+}
 function keluarDariCheckout(){ simpanDraf(); PDAkun.lupakan(); location.reload(); }  // isian tetap, email bisa diubah lagi
 document.addEventListener('DOMContentLoaded', () => {
   if(!cartItems.length) return;
   const dariAkun = pulihkanDraf();
   siapkanAkun();
+  muatProfilCheckout(dariAkun);
   if(dariAkun && window.PDAkun && PDAkun.masuk()){
     document.getElementById('payBtn').scrollIntoView({ block: 'center' });
   }
