@@ -15,7 +15,7 @@ main{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:4
 .akun-kartu .sub{margin:0;text-align:center;font-size:13.5px;color:var(--ink-soft);}
 .akun-kartu .langkah{margin:0;text-align:center;font-size:12.5px;font-weight:700;color:var(--orange-dark);}
 .akun-kartu label{display:block;font-size:13.5px;font-weight:700;margin-bottom:6px;}
-.akun-kartu input[type=email],.akun-kartu input[type=text],.akun-kartu input[type=password]{width:100%;padding:11px 12px;border:1px solid var(--line);
+.akun-kartu input[type=email],.akun-kartu input[type=text],.akun-kartu input[type=tel],.akun-kartu input[type=password]{width:100%;padding:11px 12px;border:1px solid var(--line);
   border-radius:9px;font:inherit;font-size:14.5px;background:#fff;color:var(--ink);}
 .akun-kartu input:focus{outline:2px solid var(--navy-tint);border-color:var(--navy);}
 .sandi{position:relative;}
@@ -25,6 +25,8 @@ main{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:4
 .kode-info{margin:0;background:var(--navy-tint);border-radius:9px;padding:10px 12px;font-size:13px;line-height:1.5;}
 .baris{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:13.5px;}
 .cek{display:flex!important;align-items:center;gap:8px;font-weight:600!important;margin:0!important;}
+.cek.setuju{align-items:flex-start;font-size:13px!important;line-height:1.5;}
+.cek.setuju input{margin-top:3px;flex-shrink:0;}
 .utama{width:100%;padding:12px;border:0;border-radius:9px;background:var(--orange);color:#fff;font:inherit;font-weight:800;font-size:15px;cursor:pointer;}
 .utama:hover{background:var(--orange-dark);}
 .utama:disabled{opacity:.55;cursor:not-allowed;}

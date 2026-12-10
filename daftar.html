@@ -23,8 +23,10 @@
       <div style="display:grid;gap:14px">
         <div><label for="nama">Nama</label><input type="text" id="nama" required minlength="2" maxlength="120" autocomplete="name"></div>
         <div><label for="email">Email</label><input type="email" id="email" required autocomplete="username"></div>
+        <div><label for="wa">Nomor WhatsApp <span class="kecil">(opsional)</span></label><input type="tel" id="wa" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="08xxxxxxxxxx"></div>
         <div><label for="sandi">Kata sandi (minimal 8 karakter)</label>
           <div class="sandi"><input type="password" id="sandi" required minlength="8" maxlength="72" autocomplete="new-password"><button type="button" data-lihat="sandi">Lihat</button></div></div>
+        <label class="cek setuju"><input type="checkbox" id="setuju" required> <span>Saya menyetujui <a href="tnc.html" target="_blank">Syarat &amp; Ketentuan</a> dan <a href="privasi.html" target="_blank">Kebijakan Privasi</a> Pena Digital.</span></label>
       </div>
     </div>
     <div id="l2" hidden style="display:grid;gap:10px">
@@ -47,15 +49,19 @@ function keTahap(n) {
   tahap = n;
   el('l1').hidden = n !== 1; el('l2').hidden = n !== 2; el('langkah').hidden = n !== 2; el('sub').hidden = n !== 1;
   el('kode').required = n === 2;
-  ['nama', 'email', 'sandi'].forEach(function (i) { el(i).required = n === 1; });
+  ['nama', 'email', 'sandi', 'setuju'].forEach(function (i) { el(i).required = n === 1; });
   var t = n === 1 ? 'Lanjut, kirim kode ke email' : 'Verifikasi & daftar';
   el('kirim').dataset.teks = t; el('kirim').textContent = t;
 }
+// Sama dengan aturan checkout: 08xxxxxxxxxx (10-14 digit). +62/62 diubah ke 0.
+function waRapi() { var d = nilai('wa').replace(/[^\d]/g, ''); if (/^62/.test(d)) d = '0' + d.slice(2); return d; }
 function mintaKode() { return PDAkun.api('/kode', { email: nilai('email'), tujuan: 'daftar' }); }
 el('kode').addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 6); });
 el('ubah').addEventListener('click', function () { tampilGalat(''); el('kode').value = ''; keTahap(1); });
 formAkun(async function () {
   if (tahap === 1) {
+    if (nilai('wa') && !/^0\d{9,13}$/.test(waRapi())) throw new Error('Nomor WhatsApp tidak valid. Contoh: 081234567890, atau kosongkan.');
+    if (!el('setuju').checked) throw new Error('Centang persetujuan Syarat & Ketentuan dan Kebijakan Privasi dulu.');
     var d = await mintaKode();
     el('ke-email').textContent = nilai('email');
     keTahap(2); el('kode').focus();
@@ -63,7 +69,8 @@ formAkun(async function () {
     return;
   }
   if (!/^\d{6}$/.test(el('kode').value)) throw new Error('Isi 6 digit kode dari email.');
-  var r = await PDAkun.api('/daftar', { nama: nilai('nama'), email: nilai('email'), sandi: el('sandi').value, kode: el('kode').value });
+  var r = await PDAkun.api('/daftar', { nama: nilai('nama'), email: nilai('email'), sandi: el('sandi').value, kode: el('kode').value,
+    wa: waRapi(), setuju: el('setuju').checked });
   PDAkun.simpan(r.token, r.akun, false);
   location.href = 'index.html';
 }, 'Memproses...');
