@@ -95,7 +95,7 @@
         '<span class="pd-akun-nama">' + esc(a.nama) + '</span><span aria-hidden="true">▾</span></button>' +
       '<div class="pd-akun-menu" role="menu" hidden>' +
         '<div class="pd-akun-kepala"><b>' + esc(a.nama) + '</b><span>' + esc(a.email) + '</span></div>' +
-        '<a role="menuitem" href="akun.html#pesanan">Pesanan saya</a>' +
+        '<a role="menuitem" href="pesanan.html">Pesanan saya</a>' +
         '<a role="menuitem" href="akun.html#profil">Profil</a>' +
         '<a role="menuitem" href="akun.html#keamanan">Keamanan &amp; akun</a>' +
         '<button type="button" role="menuitem" class="pd-keluar">Keluar</button></div>';
@@ -119,7 +119,7 @@
     document.querySelectorAll('a[href="pending.html"], a[data-tertunda]').forEach(function (a) {
       if (!a.hasAttribute('data-tertunda') && a.textContent.trim() !== 'Pembayaran Tertunda') return;
       a.setAttribute('data-tertunda', '1');
-      a.setAttribute('href', masuk ? 'akun.html#tertunda' : 'pending.html');
+      a.setAttribute('href', masuk ? 'pesanan.html#tertunda' : 'pending.html');
     });
   }
 

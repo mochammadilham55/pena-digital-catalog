@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pesanan saya — Pena Digital</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/jpeg" href="https://res.cloudinary.com/dnksb0xpy/image/upload/v1782532301/6e9671ed-082b-4fe0-a7a0-6cec31b30e92_ruxq3l.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="akun.css">
+</head>
+<body data-tanpa-akun>
+<header class="akun-header"><div class="wrap">
+  <a class="akun-merek" href="index.html"><img src="https://res.cloudinary.com/dnksb0xpy/image/upload/v1782532301/6e9671ed-082b-4fe0-a7a0-6cec31b30e92_ruxq3l.jpg" alt=""><span>PenaDigital<small>PERANGKAT AJAR DIGITAL</small></span></a>
+  <nav class="kanan"><a href="index.html">Belanja</a><a href="cart.html">Keranjang</a><a href="akun.html">Akun saya</a></nav>
+</div></header>
+<main>
+  <div class="as">
+    <div class="as-kepala">
+      <span class="as-avatar" id="avatar" aria-hidden="true">?</span>
+      <div><h1>Pesanan saya</h1><p id="emailJudul"></p></div>
+    </div>
+      <div class="kartu">
+        <p class="ket">Pesanan yang dibuat saat Anda masuk, serta pesanan lama dengan email akun ini. Tekan <b>Lihat link</b> untuk membuka link produk kapan saja.</p>
+        <div class="saring" role="group" aria-label="Saring pesanan">
+          <button type="button" data-jenis="semua">Semua</button>
+          <button type="button" data-jenis="tertunda">Menunggu pembayaran <span class="hitung" id="hitungTertunda" hidden></span></button>
+          <button type="button" data-jenis="lunas">Lunas</button>
+        </div>
+        <p class="galat" id="g-pesanan" hidden></p>
+        <div id="daftarPesanan" style="display:grid;gap:10px"><p class="kosong">Memuat pesanan...</p></div>
+        <button type="button" class="tbl tbl-garis" id="muatLagi" hidden>Muat lebih banyak</button>
+      </div>
+  </div>
+</main>
+<script src="akses.js"></script>
+<script src="akun.js"></script>
+<script>
+/* Pesanan saya (halaman sendiri, dipisah dari akun.html pada 2026-12-10). pesanan.html#tertunda = saringan Menunggu pembayaran. */
+(function () {
+  if (!PDAkun.masuk()) { location.replace('masuk.html?kembali=pesanan.html'); return; }
+  function el(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function rp(n) { return 'Rp' + (parseInt(n, 10) || 0).toLocaleString('id-ID'); }
+  function tgl(s) { try { return new Date(s).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
+  function pesan(id, t) { var p = el(id); p.textContent = t || ''; p.hidden = !t; }
+  /* Panggil API akun; sesi berakhir -> kembali ke halaman masuk. */
+  function api(jalur, body, metode) {
+    return PDAkun.api(jalur, body, metode).catch(function (e) {
+      if (e.status === 401) { PDAkun.lupakan(); location.replace('masuk.html?kembali=pesanan.html'); }
+      throw e;
+    });
+  }
+  function kepala(a) {
+    el('emailJudul').textContent = a.email || '';
+    el('avatar').textContent = (String(a.nama || '').trim().split(/\s+/).slice(0, 2).map(function (k) { return k.charAt(0).toUpperCase(); }).join('')) || '?';
+  }
+  kepala(PDAkun.info() || {});
+
+  var jenis = location.hash === '#tertunda' ? 'tertunda' : 'semua';
+  /* ── Pesanan ─────────────────────────────────────────────────── */
+  var hal = 1;
+  function lencana(o) {
+    if (o.lunas) return '<span class="lencana l-lunas">Lunas</span>';
+    if (o.status === 'pending' && !o.kedaluwarsa) return '<span class="lencana l-tunggu">Menunggu pembayaran</span>';
+    if (o.status === 'pending') return '<span class="lencana l-batal">Kedaluwarsa</span>';
+    if (o.status === 'expire') return '<span class="lencana l-batal">Kedaluwarsa</span>';
+    return '<span class="lencana l-batal">Dibatalkan</span>';
+  }
+  function kartuPesanan(o) {
+    var isi = (o.items || []).map(function (i) {
+      return '<li>' + esc(i.nama) + (i.variasi ? ' — ' + esc(i.variasi) : '') + (i.qty > 1 ? ' ×' + i.qty : '') + '</li>';
+    }).join('');
+    var aksi = o.lunas ? 'Lihat link' : (o.status === 'pending' && !o.kedaluwarsa ? 'Lihat / bayar' : 'Lihat detail');
+    return '<div class="psn"><div class="psn-atas"><span class="psn-no">' + esc(o.id) + '</span>' + lencana(o) + '</div>' +
+      '<span class="psn-tgl">' + esc(tgl(o.created_at)) + '</span><ul>' + isi + '</ul>' +
+      '<div class="psn-bawah"><span class="psn-total">' + rp(o.total) + '</span>' +
+      '<button type="button" class="tbl ' + (o.lunas ? 'tbl-utama' : 'tbl-garis') + '" data-buka="' + esc(o.id) + '" data-kode="' + esc(o.access_code) + '" data-tujuan="' + (o.status === 'pending' ? 'pending' : 'success') + '">' + aksi + '</button></div></div>';
+  }
+  function muatPesanan(n) {
+    pesan('g-pesanan', ''); el('muatLagi').disabled = true;
+    document.querySelectorAll('.saring button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.jenis === jenis)); });
+    if (n === 1) el('daftarPesanan').innerHTML = '<p class="kosong">Memuat pesanan...</p>';
+    var diminta = jenis;
+    api('/pesanan?hal=' + n + '&jenis=' + diminta).then(function (d) {
+      if (diminta !== jenis) return;                       // saringan sudah diganti sebelum jawaban datang
+      var wadah = el('daftarPesanan');
+      var h = el('hitungTertunda'); h.textContent = d.tertunda; h.hidden = !d.tertunda;
+      if (n === 1) wadah.innerHTML = '';
+      if (n === 1 && !d.pesanan.length) {
+        wadah.innerHTML = jenis === 'tertunda'
+          ? '<p class="kosong">Tidak ada pembayaran yang tertunda.<br>Pesanan yang belum dibayar lebih dari 3 jam otomatis kedaluwarsa.</p>'
+          : jenis === 'lunas' ? '<p class="kosong">Belum ada pesanan lunas di akun ini.</p>'
+          : '<p class="kosong">Belum ada pesanan di akun ini.<br>Pesanan berikutnya yang Anda buat saat masuk akan muncul di sini.<br><a class="tbl tbl-utama" style="margin-top:12px" href="index.html">Mulai belanja</a></p>';
+      } else {
+        wadah.insertAdjacentHTML('beforeend', d.pesanan.map(kartuPesanan).join(''));
+      }
+      hal = n; el('muatLagi').hidden = !d.ada_lagi;
+    }).catch(function (e) {
+      if (n === 1) el('daftarPesanan').innerHTML = '';
+      pesan('g-pesanan', e.message);
+    }).then(function () { el('muatLagi').disabled = false; });
+  }
+  el('muatLagi').addEventListener('click', function () { muatPesanan(hal + 1); });
+  document.querySelector('.saring').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-jenis]'); if (!b || b.dataset.jenis === jenis) return;
+    jenis = b.dataset.jenis; muatPesanan(1);
+    history.replaceState(null, '', jenis === 'tertunda' ? '#tertunda' : location.pathname);
+  });
+  el('daftarPesanan').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-buka]'); if (!b) return;
+    var id = b.getAttribute('data-buka');
+    if (window.PdAkses) PdAkses.simpan(id, b.getAttribute('data-kode'));   // bukti kepemilikan untuk success.html
+    // Menunggu pembayaran -> pending.html (bayar lanjut / batal / kedaluwarsa otomatis); lainnya -> success.html.
+    location.href = (b.getAttribute('data-tujuan') === 'pending' ? 'pending.html' : 'success.html') + '?order_id=' + encodeURIComponent(id);
+  });
+
+  window.addEventListener('hashchange', function () {
+    var j = location.hash === '#tertunda' ? 'tertunda' : 'semua';
+    if (j !== jenis) { jenis = j; muatPesanan(1); }
+  });
+  muatPesanan(1);
+})();
+</script>
+</body>
+</html>
