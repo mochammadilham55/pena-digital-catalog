@@ -30,11 +30,11 @@
 <script src="akun.js"></script>
 <script src="akun-form.js"></script>
 <script>
-if (PDAkun.masuk()) location.replace('index.html');
+if (PDAkun.masuk()) location.replace(PDAkun.tujuanKembali());
 formAkun(async function () {
   var d = await PDAkun.api('/masuk', { email: nilai('email'), sandi: el('sandi').value, ingat: el('ingat').checked });
   PDAkun.simpan(d.token, d.akun, el('ingat').checked);
-  location.href = 'index.html';
+  location.href = PDAkun.tujuanKembali();
 }, 'Memproses...');
 </script>
 </body>

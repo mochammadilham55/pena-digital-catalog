@@ -229,6 +229,23 @@
     .checkout-grid{grid-template-columns:1.35fr 1fr; align-items:start;}
     .checkout-right{position:sticky; top:80px;}
   }
+  /* Akun pembeli: ajakan masuk sebelum bayar + info akun di Data Pembeli */
+  .akun-info{font-size:12px; color:var(--ink-soft); background:var(--navy-tint); border-radius:8px; padding:8px 10px; margin-top:6px; line-height:1.5;}
+  .akun-info b{color:var(--navy);}
+  .akun-info button{background:none; border:0; padding:0; font:inherit; font-weight:700; color:var(--navy); text-decoration:underline; cursor:pointer;}
+  input[readonly]{background:var(--cream); color:var(--ink-soft);}
+  .ajakan-latar{position:fixed; inset:0; background:rgba(18,41,77,.55); display:flex; align-items:center; justify-content:center; padding:16px; z-index:1000;}
+  .ajakan-latar[hidden]{display:none;}
+  .ajakan{background:#fff; border-radius:16px; max-width:400px; width:100%; padding:24px 22px 20px; box-shadow:0 20px 50px rgba(18,41,77,.3); position:relative; text-align:center;}
+  .ajakan-ikon{width:52px; height:52px; border-radius:50%; background:var(--navy-tint); color:var(--navy); display:inline-flex; align-items:center; justify-content:center; margin-bottom:10px;}
+  .ajakan h3{font-size:18px; font-weight:800; color:var(--navy); margin:0 0 8px;}
+  .ajakan p{font-size:13.5px; line-height:1.6; color:var(--ink-soft); margin:0 0 18px;}
+  .ajakan .tbl{display:block; width:100%; padding:12px; border-radius:10px; font:inherit; font-weight:800; font-size:14.5px; cursor:pointer; margin-top:8px;}
+  .ajakan .tbl-utama{background:var(--orange); color:#fff; border:0;}
+  .ajakan .tbl-utama:hover{background:#B9631E;}
+  .ajakan .tbl-kedua{background:#fff; color:var(--navy); border:1.5px solid var(--line);}
+  .ajakan .tbl-kedua:hover{background:var(--cream);}
+  .ajakan-tutup{position:absolute; top:10px; right:12px; background:none; border:0; font-size:22px; line-height:1; color:var(--ink-faint); cursor:pointer; padding:4px;}
 </style>
 </head>
 <body>
@@ -309,6 +326,7 @@
               <label for="fEmail">Alamat Email</label>
               <input type="email" id="fEmail" placeholder="nama@email.com">
               <p class="field-err-msg" id="errEmail">Masukkan alamat email yang valid.</p>
+              <p class="akun-info" id="akunInfo" hidden></p>
             </div>
             <div class="field">
               <label for="fWa">Nomor WhatsApp</label>
@@ -422,6 +440,18 @@
     </div>
   </div>
 </footer>
+
+<!-- Ajakan masuk/daftar sebelum bayar (hanya pembeli tamu, sekali per kunjungan checkout) -->
+<div class="ajakan-latar" id="ajakan" hidden>
+  <div class="ajakan" role="dialog" aria-modal="true" aria-labelledby="ajakanJudul">
+    <button type="button" class="ajakan-tutup" aria-label="Tutup" onclick="tutupAjakan()">&times;</button>
+    <span class="ajakan-ikon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+    <h3 id="ajakanJudul">Simpan pesanan ke akun?</h3>
+    <p>Masuk atau daftar agar riwayat pesanan dan link produk bisa Anda buka lagi kapan saja, meskipun email atau pesan WA-nya terhapus.</p>
+    <button type="button" class="tbl tbl-utama" id="ajakanMasuk" onclick="ajakanMasuk()">Masuk / Daftar</button>
+    <button type="button" class="tbl tbl-kedua" onclick="ajakanLewati()">Lanjut tanpa akun</button>
+  </div>
+</div>
 
 <!-- Midtrans Snap: popup pembayaran resmi -->
 <script src="https://app.midtrans.com/snap/snap.js" data-client-key="Mid-client-tSZ9jlbMfd4FzuOA"></script>
@@ -609,15 +639,19 @@ async function attemptPay(){
 
   if(!cartItems.length){ location.href = 'cart.html'; return; }
 
+  // Pembeli tamu: tawarkan masuk/daftar dulu (sekali). Pilihan "Lanjut tanpa akun" memanggil attemptPay lagi.
+  if(!lewatiAjakan && !(window.PDAkun && PDAkun.masuk())){ bukaAjakan(); return; }
+
   const nama  = document.getElementById('fName').value.trim();
   const email = document.getElementById('fEmail').value.trim();
   const wa    = document.getElementById('fWa').value.trim();
 
   setTombolBayar(true);
   try {
+    const tokenAkun = window.PDAkun && PDAkun.token();
     const r = await fetch(`${API}/midtrans/create-transaction`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: Object.assign({ 'Content-Type': 'application/json' }, tokenAkun ? { Authorization: 'Bearer ' + tokenAkun } : {}),
       body: JSON.stringify({
         customer_name:  nama,
         customer_email: email,
@@ -638,6 +672,7 @@ async function attemptPay(){
     const d = await r.json();
 
     if(d.status === 'maintenance'){ location.href = 'maintenance.html?fitur=beli'; return; }
+    if(d.kode === 'sesi_akun'){ PDAkun.lupakan(); siapkanAkun(); }
     if(d.status !== 'ok'){ tampilGagalTransaksi(d.message || 'Silakan coba lagi.'); setTombolBayar(false); return; }
 
     localStorage.setItem('pd_last_order', d.order_id);
@@ -659,6 +694,72 @@ async function attemptPay(){
     setTombolBayar(false);
   }
 }
+
+/* ── Akun pembeli: ajakan sebelum bayar & kembali tanpa mengisi ulang ── */
+const K_DRAF = 'pd_checkout_draf';
+let lewatiAjakan = false;
+function bukaAjakan(){
+  document.getElementById('ajakan').hidden = false;
+  document.getElementById('ajakanMasuk').focus();
+}
+function tutupAjakan(){ document.getElementById('ajakan').hidden = true; }
+function ajakanLewati(){ lewatiAjakan = true; tutupAjakan(); attemptPay(); }
+function ajakanMasuk(){
+  simpanDraf();
+  location.href = 'masuk.html?kembali=checkout.html';
+}
+document.getElementById('ajakan').addEventListener('click', e => { if(e.target.id === 'ajakan') tutupAjakan(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && !document.getElementById('ajakan').hidden) tutupAjakan(); });
+
+/* Isian disimpan di sessionStorage (hanya tab ini, hilang saat tab ditutup); keranjang tetap di pd_cart. */
+function simpanDraf(){
+  const v = id => document.getElementById(id).value.trim();
+  try {
+    sessionStorage.setItem(K_DRAF, JSON.stringify({
+      nama: v('fName'), email: v('fEmail'), wa: v('fWa'), referral: v('fReferral'),
+      tnc: document.getElementById('fTnc').checked,
+      identitas: perluIdentitas ? ambilIdentitas() : null
+    }));
+  } catch {}
+}
+function pulihkanDraf(){
+  let d = null;
+  try { d = JSON.parse(sessionStorage.getItem(K_DRAF) || 'null'); sessionStorage.removeItem(K_DRAF); } catch {}
+  if(!d) return false;
+  const isi = (id, val) => { if(val) document.getElementById(id).value = val; };
+  isi('fName', d.nama); isi('fEmail', d.email); isi('fWa', d.wa);
+  document.getElementById('fTnc').checked = !!d.tnc;
+  if(perluIdentitas && d.identitas){
+    const t = d.identitas;
+    isi('fSekolah', t.sekolah); isi('fGuru', t.guru); isi('fNipGuru', t.nip_guru); isi('fKepsek', t.kepsek); isi('fNipKepsek', t.nip_kepsek); isi('fKota', t.kota);
+  }
+  if(d.referral){ document.getElementById('fReferral').value = d.referral; applyReferral(); }
+  return true;
+}
+/* Pembeli yang masuk: email dikunci ke email akun (backend juga menolak email lain). */
+function siapkanAkun(){
+  const a = window.PDAkun && PDAkun.masuk() ? PDAkun.info() : null;
+  const em = document.getElementById('fEmail'), info = document.getElementById('akunInfo');
+  if(a && a.email){
+    em.value = a.email; em.readOnly = true;
+    if(!document.getElementById('fName').value.trim() && a.nama) document.getElementById('fName').value = a.nama;
+    if(!document.getElementById('fWa').value.trim() && a.wa) document.getElementById('fWa').value = a.wa;
+    info.innerHTML = `Pesanan ini akan tersimpan di akun <b>${esc(a.email)}</b>. Bukan Anda? <button type="button" onclick="keluarDariCheckout()">Keluar</button>`;
+    info.hidden = false;
+  } else {
+    em.readOnly = false; info.hidden = true; info.innerHTML = '';
+  }
+}
+document.addEventListener('pdakun', siapkanAkun);   // sesi dicek ulang oleh akun.js (bisa berakhir / data berubah)
+function keluarDariCheckout(){ simpanDraf(); PDAkun.lupakan(); location.reload(); }  // isian tetap, email bisa diubah lagi
+document.addEventListener('DOMContentLoaded', () => {
+  if(!cartItems.length) return;
+  const dariAkun = pulihkanDraf();
+  siapkanAkun();
+  if(dariAkun && window.PDAkun && PDAkun.masuk()){
+    document.getElementById('payBtn').scrollIntoView({ block: 'center' });
+  }
+});
 
 /* ── Mode pemeliharaan ──────────────────────────────────────── */
 async function cekMaintenance(){

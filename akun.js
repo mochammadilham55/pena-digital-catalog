@@ -34,7 +34,16 @@
 
   function keluar() { hapus(); location.href = 'index.html'; }
 
-  window.PDAkun = { api: api, simpan: simpan, keluar: keluar, info: info, masuk: function () { return !!baca(K_TOKEN); } };
+  /* Tujuan setelah masuk/daftar: ?kembali=<halaman toko>. Hanya nama berkas .html di situs ini
+     (bukan alamat luar, bukan //host) supaya tidak bisa dipakai mengalihkan pembeli ke situs lain. */
+  function tujuanKembali() {
+    var k = '';
+    try { k = new URLSearchParams(location.search).get('kembali') || ''; } catch (e) {}
+    return /^[a-z0-9-]+\.html(#[a-z0-9-]*)?$/i.test(k) ? k : 'index.html';
+  }
+
+  window.PDAkun = { api: api, simpan: simpan, keluar: keluar, info: info, masuk: function () { return !!baca(K_TOKEN); },
+    token: function () { return baca(K_TOKEN); }, lupakan: hapus, tujuanKembali: tujuanKembali };
 
   /* ── Widget header ─────────────────────────────────────────────── */
   var CSS = '' +
@@ -94,6 +103,9 @@
     wadah.querySelector('.pd-keluar').addEventListener('click', keluar);
   }
 
+  /* Beri tahu halaman (mis. checkout) bahwa data/sesi akun baru saja diperbarui atau berakhir. */
+  function kabari() { try { document.dispatchEvent(new Event('pdakun')); } catch (e) {} }
+
   function pasang() {
     if (document.body.hasAttribute('data-tanpa-akun')) return;
     var header = document.querySelector('header');
@@ -108,8 +120,8 @@
       api('/saya').then(function (d) {
         var t = baca(K_TOKEN), ingat = false;
         try { ingat = !!localStorage.getItem(K_TOKEN); } catch (e) {}
-        simpan(t, d.akun, ingat); gambar(w);
-      }).catch(function (e) { if (e.status === 401) { hapus(); gambar(w); } });
+        simpan(t, d.akun, ingat); gambar(w); kabari();
+      }).catch(function (e) { if (e.status === 401) { hapus(); gambar(w); kabari(); } });
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pasang); else pasang();

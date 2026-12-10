@@ -34,3 +34,16 @@ function hitungMundur(tombol, detik, kirim) {
   };
   jalan();
 }
+
+/* Teruskan ?kembali=... ke tautan Masuk / Daftar / Lupa sandi, supaya pembeli yang datang dari checkout
+   tetap kembali ke checkout walau berpindah halaman akun. */
+(function () {
+  var k = PDAkun.tujuanKembali(); if (k === 'index.html') return;
+  document.querySelectorAll('a[href="masuk.html"],a[href="daftar.html"],a[href="lupa-sandi.html"]').forEach(function (a) {
+    a.setAttribute('href', a.getAttribute('href') + '?kembali=' + encodeURIComponent(k));
+  });
+  if (!/^checkout\.html/.test(k)) return;
+  var sub = document.querySelector('.akun-kartu .sub'), h = document.querySelector('.akun-kartu h1');
+  if (!sub && h) { sub = document.createElement('p'); sub.className = 'sub'; h.parentNode.insertBefore(sub, h.nextSibling); }
+  if (sub) sub.textContent = (sub.textContent ? sub.textContent + ' ' : '') + 'Setelah ini Anda kembali ke halaman pembayaran; pesanan tidak perlu diulang.';
+})();

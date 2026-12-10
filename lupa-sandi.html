@@ -62,7 +62,7 @@ formAkun(async function () {
   if (el('sandi').value !== el('ulangi').value) throw new Error('Ulangi kata sandi baru tidak sama.');
   var r = await PDAkun.api('/lupa-sandi', { email: nilai('email'), kode: el('kode').value, sandi_baru: el('sandi').value });
   PDAkun.simpan(r.token, r.akun, false);
-  location.href = 'index.html';
+  location.href = PDAkun.tujuanKembali();
 }, 'Memproses...');
 </script>
 </body>

@@ -43,7 +43,7 @@
 <script src="akun.js"></script>
 <script src="akun-form.js"></script>
 <script>
-if (PDAkun.masuk()) location.replace('index.html');
+if (PDAkun.masuk()) location.replace(PDAkun.tujuanKembali());
 var tahap = 1;
 function keTahap(n) {
   tahap = n;
@@ -72,7 +72,7 @@ formAkun(async function () {
   var r = await PDAkun.api('/daftar', { nama: nilai('nama'), email: nilai('email'), sandi: el('sandi').value, kode: el('kode').value,
     wa: waRapi(), setuju: el('setuju').checked });
   PDAkun.simpan(r.token, r.akun, false);
-  location.href = 'index.html';
+  location.href = PDAkun.tujuanKembali();
 }, 'Memproses...');
 </script>
 </body>
