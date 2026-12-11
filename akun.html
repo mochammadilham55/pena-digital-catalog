@@ -147,7 +147,7 @@
     var identitas = {}; IDT.forEach(function (k) { identitas[k] = el('p-' + k).value.trim(); });
     var b = el('b-profil'); b.disabled = true;
     api('/profil', { nama: el('p-nama').value.trim(), wa: el('p-wa').value.trim(), identitas: identitas }, 'PUT').then(function (d) {
-      var a = d.akun; PDAkun.perbarui(null, { id: a.id, nama: a.nama, email: a.email, wa: a.wa });
+      var a = d.akun; PDAkun.perbarui(null, { id: a.id, nama: a.nama, email: a.email, wa: a.wa, uji: a.uji });
       isiProfil(a); kepala(a); el('ok-profil').hidden = false;
     }).catch(function (e) { pesan('g-profil', e.message); }).then(function () { b.disabled = false; });
   });

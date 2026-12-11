@@ -689,10 +689,13 @@ async function attemptPay(){
 
     localStorage.setItem('pd_last_order', d.order_id);
     window.PdAkses?.simpan(d.order_id, d.access_code);
-    window.PdPixel?.tandaiPesanan(d.order_id);
+    if(!d.uji) window.PdPixel?.tandaiPesanan(d.order_id);
     localStorage.setItem('pd_customer_wa', wa);
     if(perluIdentitas){ try { localStorage.setItem('pd_identitas', JSON.stringify(ambilIdentitas())); } catch {} }
     await simpanKeProfil();
+
+    // Akun uji coba pengembang: server sudah menandai lunas, tidak ada jendela Midtrans.
+    if(d.uji){ localStorage.removeItem('pd_cart'); location.href = `success.html?order_id=${d.order_id}&status=success`; return; }
 
     if(!window.snap){ tampilGagalTransaksi('Modul pembayaran gagal dimuat. Muat ulang halaman ini.'); setTombolBayar(false); return; }
 
@@ -814,7 +817,7 @@ async function simpanKeProfil(){
       new Promise((_, gagal) => setTimeout(() => gagal(new Error('lama')), 4000))
     ]);
     profilAkun = d.akun;
-    PDAkun.perbarui(null, { id: d.akun.id, nama: d.akun.nama, email: d.akun.email, wa: d.akun.wa });
+    PDAkun.perbarui(null, { id: d.akun.id, nama: d.akun.nama, email: d.akun.email, wa: d.akun.wa, uji: d.akun.uji });
     cekBedaProfil();
   } catch {}
 }

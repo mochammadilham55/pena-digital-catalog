@@ -35,6 +35,11 @@
     }
   }
 
+  /* Akun uji coba pengembang tidak dihitung di Insight Toko. */
+  try {
+    if ((JSON.parse(localStorage.getItem('pd_akun_info') || sessionStorage.getItem('pd_akun_info') || 'null') || {}).uji) return;
+  } catch (e) {}
+
   var visitorId = idPengunjung();
   if (!visitorId) return;
 

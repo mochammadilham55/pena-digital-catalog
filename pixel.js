@@ -20,8 +20,13 @@
   function baca(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function tulis(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
+  /* Akun uji coba pengembang: Pixel tidak dimuat. */
+  function akunUji() {
+    try { return !!(JSON.parse(localStorage.getItem('pd_akun_info') || sessionStorage.getItem('pd_akun_info') || 'null') || {}).uji; } catch (e) { return false; }
+  }
+
   function nyalakan() {
-    if (aktif) return;
+    if (aktif || akunUji()) return;
     aktif = true;
     !function (f, b, e, v, n, t, s) {
       if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
