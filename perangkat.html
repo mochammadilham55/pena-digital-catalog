@@ -95,7 +95,8 @@ async function muat() {
     produk = d.data;
   } catch (e) { $('info').innerHTML = `<div class="galat" style="display:block">Gagal memuat produk: ${esc(e.message)}</div>`; return; }
   const nama = String(produk.nama || '').trim().toLowerCase();
-  jenis = nama === 'perangkat ajar siap pakai' ? 'siap' : nama === 'perangkat ajar custom' ? 'khusus' : null;
+  // Dikenali dari id agar nama bebas diubah (sama dengan ID_PRODUK di backend); nama persis hanya cadangan.
+  jenis = { 13: 'siap', 14: 'khusus' }[produk.id] || { 'perangkat ajar siap pakai': 'siap', 'perangkat ajar custom': 'khusus' }[nama] || null;
   if (!jenis) { location.replace('produk.html?id=' + encodeURIComponent(id)); return; }
   window.PdPixel?.kejadian('ViewContent', { content_ids: [String(produk.id)], content_type: 'product', content_name: produk.nama, value: parseInt(produk.harga) || 0, currency: 'IDR' });
   const foto = produk.foto_url ? `<img class="foto" src="${esc(produk.foto_url)}" alt="${esc(produk.nama)}" width="420" height="420" onerror="this.remove()">` : '';

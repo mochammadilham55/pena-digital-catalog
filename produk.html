@@ -338,7 +338,8 @@ async function loadProduk() {
     }
     produk = d.data;
     // Dua produk perangkat ajar generator punya alur sendiri (pilih mapel / isi bab): halaman perangkat.html
-    if (['perangkat ajar siap pakai', 'perangkat ajar custom'].includes(String(produk.nama || '').trim().toLowerCase())) {
+    // Dikenali dari id (13 siap pakai, 14 custom) agar nama bebas diubah; nama persis hanya cadangan.
+    if ([13, 14].includes(Number(produk.id)) || ['perangkat ajar siap pakai', 'perangkat ajar custom'].includes(String(produk.nama || '').trim().toLowerCase())) {
       location.replace('perangkat.html?id=' + encodeURIComponent(produk.id));
       return;
     }
