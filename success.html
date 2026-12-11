@@ -65,6 +65,8 @@ header{background:var(--navy);padding:14px 20px;display:flex;align-items:center;
 #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;font-size:13px;font-weight:700;padding:10px 20px;border-radius:10px;white-space:nowrap;opacity:0;transition:opacity .25s;z-index:999;pointer-events:none;}
 #toast.show{opacity:1;}
 </style>
+<meta name="referrer" content="strict-origin">
+<script src="pixel.js" data-hanya="beli"></script>
 </head>
 <body>
 
@@ -89,7 +91,7 @@ header{background:var(--navy);padding:14px 20px;display:flex;align-items:center;
 const API      = 'https://pena-digital-backend.vercel.app/api/public';
 const ADMIN_WA = '6282228225791';
 
-const params   = new URLSearchParams(location.search);
+const params   = new URLSearchParams(location.search || (history.state && history.state.pd_q) || '');   // pd_q: lihat pixel.js
 const orderId  = params.get('order_id') || localStorage.getItem('pd_last_order');
 const status   = params.get('status') || 'success';
 const custWA   = localStorage.getItem('pd_customer_wa') || '';
@@ -133,6 +135,7 @@ async function loadOrder(kontak) {
   }
 
   if (!order) { renderError('Gagal memuat data pesanan.'); return; }
+  if (['paid','settlement','capture'].includes(order.payment_status)) window.PdPixel?.beli(orderId, order.total);
   // Pesanan "Perangkat Ajar Custom": tidak ada tautan langsung, tampilkan tahap pengerjaan + tombol hubungi penjual.
   if (['paid','settlement','capture'].includes(order.payment_status)) {
     try {

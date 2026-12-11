@@ -251,6 +251,7 @@
   .ajakan .tbl-kedua:hover{background:var(--cream);}
   .ajakan-tutup{position:absolute; top:10px; right:12px; background:none; border:0; font-size:22px; line-height:1; color:var(--ink-faint); cursor:pointer; padding:4px;}
 </style>
+<script src="pixel.js"></script>
 </head>
 <body>
 
@@ -688,6 +689,7 @@ async function attemptPay(){
 
     localStorage.setItem('pd_last_order', d.order_id);
     window.PdAkses?.simpan(d.order_id, d.access_code);
+    window.PdPixel?.tandaiPesanan(d.order_id);
     localStorage.setItem('pd_customer_wa', wa);
     if(perluIdentitas){ try { localStorage.setItem('pd_identitas', JSON.stringify(ambilIdentitas())); } catch {} }
     await simpanKeProfil();
@@ -856,6 +858,7 @@ if(!cartItems.length){
   updateCost();
   siapkanIdentitas();
   cekMaintenance();
+  window.PdPixel?.kejadian('InitiateCheckout', { value: SUBTOTAL, currency: 'IDR', num_items: cartItems.reduce((n, i) => n + (i.qty || 1), 0) });
   /* Isi ulang nomor WA dari pesanan sebelumnya supaya pembeli lama tidak
      perlu mengetik ulang. */
   const waTersimpan = localStorage.getItem('pd_customer_wa');
