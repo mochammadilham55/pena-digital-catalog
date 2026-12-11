@@ -32,6 +32,8 @@ textarea{min-height:76px;resize:vertical;}
 .mapel label{display:flex;gap:10px;align-items:center;margin:0;padding:11px 12px;border:1.5px solid var(--g200);border-radius:10px;font-weight:600;font-size:13.5px;cursor:pointer;}
 .mapel input{width:auto;}
 .mapel label.pilih{border-color:var(--navy);background:#eef3fb;}
+.dipilih{font-size:13px;font-weight:700;color:var(--navy);margin-top:12px;line-height:1.5;}
+.baris2>div{min-width:0;}
 .catatan{font-size:12px;color:var(--g500);margin-top:8px;line-height:1.55;}
 .galat{color:var(--red);font-size:12.5px;font-weight:600;margin-top:8px;display:none;}
 .btn{width:100%;border:0;border-radius:12px;padding:14px;font:inherit;font-size:15px;font-weight:800;color:#fff;background:var(--orange);cursor:pointer;margin-top:14px;}
@@ -79,12 +81,14 @@ const LINK_CONTOH = 'https://drive.google.com/drive/folders/17PpwBNL8c-APv2eX-kb
 const JENJANG = { PAG: ['SD', 'SMP', 'SMA'], KBC: ['MI', 'MTs', 'MA'] };
 const RENTANG = { SD: [1, 6], MI: [1, 6], SMP: [7, 9], MTs: [7, 9], SMA: [10, 12], MA: [10, 12] };
 const MAKS_PERTEMUAN_MINGGU = 4;   // sama dengan batas di backend dan generator
-let produk = null, jenis = null, mapelTerpilih = null;
+let produk = null, jenis = null;
 let opsi = null, urutanOpsi = 0, konteksDiubah = false;
 const $ = (x) => document.getElementById(x);
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const rp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
-const opsiKelas = '<option value="">Pilih kelas</option>' + Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">Kelas ${i + 1}</option>`).join('');
+const ROMAWI = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+const MAKS_TAMPIL = 40;
+let daftarSiap = [], siapTerpilih = null;
 const opsiVersi ='<option value="">Pilih versi</option><option value="PAG">PAG — Deep Learning (SD/SMP/SMA)</option><option value="KBC">KBC (MI/MTs/MA)</option>';
 
 async function muat() {
@@ -104,39 +108,64 @@ async function muat() {
   jenis === 'siap' ? formSiap() : formKhusus();
 }
 
-/* ── Siap pakai: pilih versi + kelas → daftar mapel yang sudah ada ── */
+/* ── Siap pakai: semua perangkat yang tersedia, disaring lalu dipilih satu (sama seperti pilih hadiah pelapor) ── */
+const judulSiap = (p) => `${p.mapel === 'Bimbingan dan Konseling' ? 'BK' : p.kategori === 'KBC' ? 'KBC' : 'Deep Learning'} ${p.mapel} · ${p.jenjang} Kelas ${ROMAWI[p.kelas - 1]}`;
 function formSiap() {
-  $('form').innerHTML = `<div class="kartu"><h2>1. Pilih versi dan kelas</h2>
-    <div class="baris2"><div><label for="versi">Versi</label><select id="versi">${opsiVersi}</select></div>
-    <div><label for="kelas">Kelas</label><select id="kelas">${opsiKelas}</select></div></div>
-    <h2 style="margin-top:18px">2. Pilih mata pelajaran</h2><div id="mapel"><div class="muat">Pilih versi dan kelas dulu.</div></div>
+  $('form').innerHTML = `<div class="kartu"><h2>Pilih perangkat ajar</h2>
+    <div class="baris2"><div><label for="versi">Versi</label><select id="versi"><option value="">Semua</option><option value="PAG">Deep Learning</option><option value="KBC">KBC</option></select></div>
+    <div><label for="jenjang">Jenjang</label><select id="jenjang"><option value="">Semua</option></select></div></div>
+    <div class="baris2"><div><label for="kelas">Kelas</label><select id="kelas"><option value="">Semua</option></select></div>
+    <div><label for="cari">Cari mapel</label><input type="text" id="cari" placeholder="mis. Matematika" autocomplete="off"></div></div>
+    <div id="mapel" style="margin-top:14px"></div>
+    <p class="dipilih" id="dipilih" aria-live="polite" hidden></p>
     <p class="catatan">Nama sekolah dan nama guru Anda diisi pada langkah berikutnya, lalu tercetak otomatis di semua dokumen.</p>
     <div class="galat" id="galat"></div><button class="btn" id="beli" disabled>Lanjut ke pembayaran</button></div>`;
-  $('versi').onchange = $('kelas').onchange = cariMapel;
+  $('versi').onchange = $('kelas').onchange = $('cari').oninput = tampilkanSiap;
+  $('jenjang').onchange = () => { isiKelasSiap(); tampilkanSiap(); };
   $('beli').onclick = beliSiap;
+  muatSiap();
 }
-async function cariMapel() {
-  mapelTerpilih = null; $('beli').disabled = true;
-  const v = $('versi').value, k = $('kelas').value;
-  if (!v || !k) { $('mapel').innerHTML = '<div class="muat">Pilih versi dan kelas dulu.</div>'; return; }
-  $('mapel').innerHTML = '<div class="muat">Mencari mapel yang tersedia…</div>';
+async function muatSiap() {
+  $('mapel').innerHTML = '<div class="muat">Memuat daftar perangkat…</div>';
   try {
-    const d = await (await fetch(`${API}/perangkat/mapel?kategori=${v}&kelas=${k}`)).json();
+    const d = await (await fetch(`${API}/perangkat/semua`)).json();
     if (d.status !== 'ok') throw new Error(d.message);
-    if (!d.mapel.length) { $('mapel').innerHTML = '<div class="muat">Belum ada mapel yang tersedia untuk kelas dan versi ini. Coba kelas atau versi lain, atau pilih <b>Perangkat Ajar Custom</b>.</div>'; return; }
-    $('mapel').innerHTML = '<div class="mapel">' + d.mapel.map((m, i) =>
-      `<label><input type="radio" name="mapel" value="${i}"> ${esc(m.mapel)}</label>`).join('') + '</div>';
-    document.querySelectorAll('input[name=mapel]').forEach(r => r.onchange = () => {
-      mapelTerpilih = d.mapel[+r.value]; $('beli').disabled = false;
-      document.querySelectorAll('.mapel label').forEach(l => l.classList.toggle('pilih', l.contains(r) && r.checked));
-    });
-  } catch (e) { $('mapel').innerHTML = `<div class="galat" style="display:block">${esc(e.message || 'Gagal memuat mapel. Coba lagi.')}</div>`; }
+    daftarSiap = d.daftar.sort((a, b) => a.mapel.localeCompare(b.mapel) || a.kelas - b.kelas || a.kategori.localeCompare(b.kategori));
+  } catch (e) {
+    $('mapel').innerHTML = `<div class="galat" style="display:block">${esc(e.message || 'Gagal memuat daftar perangkat.')}</div><button type="button" class="btn kecil" id="ulang">Coba lagi</button>`;
+    $('ulang').onclick = muatSiap;
+    return;
+  }
+  const jenjang = ['SD', 'MI', 'SMP', 'MTs', 'SMA', 'MA', 'SMK'].filter(j => daftarSiap.some(p => p.jenjang === j));
+  $('jenjang').innerHTML = '<option value="">Semua</option>' + jenjang.map(j => `<option>${j}</option>`).join('');
+  isiKelasSiap();
+  tampilkanSiap();
+}
+function isiKelasSiap() {
+  const j = $('jenjang').value;
+  const ada = ROMAWI.map((r, i) => i + 1).filter(k => daftarSiap.some(p => p.kelas === k && (!j || p.jenjang === j)));
+  $('kelas').innerHTML = '<option value="">Semua</option>' + ada.map(k => `<option value="${k}">${ROMAWI[k - 1]}</option>`).join('');
+}
+function tampilkanSiap() {
+  const v = $('versi').value, j = $('jenjang').value, k = +$('kelas').value, q = $('cari').value.trim().toLowerCase();
+  const cocok = daftarSiap.filter(p => (!v || p.kategori === v) && (!j || p.jenjang === j) && (!k || p.kelas === k) && (!q || p.mapel.toLowerCase().includes(q)));
+  const tampil = cocok.slice(0, MAKS_TAMPIL);
+  $('mapel').innerHTML = !cocok.length
+    ? '<div class="muat">Tidak ada perangkat yang cocok. Ubah saringan, atau pilih <b>Perangkat Ajar Custom</b>.</div>'
+    : '<div class="mapel" role="radiogroup" aria-label="Daftar perangkat ajar">' + tampil.map((p, i) =>
+        `<label class="${p === siapTerpilih ? 'pilih' : ''}"><input type="radio" name="mapel" value="${i}" ${p === siapTerpilih ? 'checked' : ''}> ${esc(judulSiap(p))}</label>`).join('') + '</div>' +
+      (cocok.length > MAKS_TAMPIL ? `<p class="catatan">Menampilkan ${MAKS_TAMPIL} dari ${cocok.length}. Persempit dengan saringan di atas.</p>` : '');
+  document.querySelectorAll('input[name=mapel]').forEach(r => r.onchange = () => {
+    siapTerpilih = tampil[+r.value]; $('beli').disabled = false;
+    $('dipilih').hidden = false; $('dipilih').textContent = 'Dipilih: ' + judulSiap(siapTerpilih);
+    document.querySelectorAll('.mapel label').forEach(l => l.classList.toggle('pilih', l.contains(r)));
+  });
 }
 function beliSiap() {
-  const v = $('versi').value, k = $('kelas').value;
-  if (!mapelTerpilih) return;
-  tambah({ key: `${produk.id}-${v}-${mapelTerpilih.mapel}-${k}`, produk_id: produk.id, nama: produk.nama, variasi: `${v} ${mapelTerpilih.mapel}, ${k}`,
-           harga: parseInt(produk.harga) || 0, foto_url: '', qty: 1, jenis: 'siap', perangkat: { kategori: v, kelas: k, mapel: mapelTerpilih.mapel } });
+  if (!siapTerpilih) return;
+  const { kategori: v, mapel, kelas } = siapTerpilih, k = String(kelas);
+  tambah({ key: `${produk.id}-${v}-${mapel}-${k}`, produk_id: produk.id, nama: produk.nama, variasi: `${v} ${mapel}, ${k}`,
+           harga: parseInt(produk.harga) || 0, foto_url: '', qty: 1, jenis: 'siap', perangkat: { kategori: v, kelas: k, mapel } });
 }
 
 /* ── Custom: bab dan sub bab diisi sendiri ── */
