@@ -109,7 +109,7 @@ a{color:var(--navy);}
   .as-kepala h1{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .as-kepala p{font-size:12.5px;word-break:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   /* Tab terbagi rata dan menempel di atas saat digulir */
-  .as-tab{position:sticky;top:0;z-index:5;background:var(--cream);gap:0;margin:0 -10px;padding:0 4px;}
+  .as-tab{position:sticky;top:65px;z-index:5;background:var(--cream);gap:0;margin:0 -10px;padding:0 4px;}
   .as-tab a{flex:1;text-align:center;padding:13px 2px 11px;font-size:13px;}
   .kartu{padding:16px 14px;border-radius:12px;gap:12px;}
   .kartu h2{font-size:15.5px;}
