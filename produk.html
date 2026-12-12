@@ -112,21 +112,9 @@ header{background:var(--navy);padding:14px 20px;display:flex;align-items:center;
 
 /* CONTOH */
 .contoh-card{background:var(--white);border-radius:16px;padding:20px;margin-bottom:14px;border:1px solid var(--cream2);}
-.btn-contoh{
-  width:100%;padding:12px;border-radius:10px;
-  background:var(--g100);color:var(--navy);
-  border:2px solid var(--g200);
-  font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:700;
-  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
-  transition:all .15s;
-}
-.btn-contoh:hover{background:var(--cream);border-color:var(--cream2);}
-.preview-wrap{display:none;margin-top:14px;}
-.preview-wrap.open{display:block;}
-.preview-frame{width:100%;height:420px;border:none;border-radius:10px;background:var(--g100);}
-.preview-fallback{margin-top:10px;padding:12px;background:var(--g50);border-radius:8px;border:1px solid var(--g200);font-size:13px;color:var(--g500);text-align:center;}
-.preview-fallback a{color:var(--orange);font-weight:700;text-decoration:none;}
-.preview-fallback a:hover{text-decoration:underline;}
+.btn-contoh{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;border:1.5px solid var(--navy);border-radius:12px;background:var(--white);color:var(--navy);font-size:15px;font-weight:800;text-decoration:none;}
+.btn-contoh:hover{background:#eef3fb;}
+.btn-contoh:focus-visible{outline:3px solid var(--orange);outline-offset:2px;}
 
 /* AKSI BAWAH — sticky */
 .aksi-bottom{
@@ -225,17 +213,7 @@ header{background:var(--navy);padding:14px 20px;display:flex;align-items:center;
 
   <!-- CONTOH (hidden until loaded) -->
   <div class="contoh-card" id="contoh-card" style="display:none;">
-    <button class="btn-contoh" onclick="togglePreview()">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-      <span id="btn-contoh-txt">Lihat Contoh Isi Produk</span>
-    </button>
-    <div class="preview-wrap" id="preview-wrap">
-      <iframe id="preview-frame" class="preview-frame" allowfullscreen></iframe>
-      <div class="preview-fallback">
-        Preview tidak muncul? 
-        <a href="#" id="preview-link" target="_blank" rel="noopener">Klik di sini untuk buka langsung di Google Drive</a>
-      </div>
-    </div>
+    <a class="btn-contoh" id="link-contoh" href="#" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg>Lihat contoh</a>
   </div>
 </div>
 
@@ -302,7 +280,7 @@ const ADMIN_WA = '6282228225791';
 
 let produk = null;
 let variasiTerpilih = {}; // { "Mapel": "Matematika", "Kelas": "7" }
-let previewOpen = false;
+const FOLDER_CONTOH = 'https://drive.google.com/drive/folders/17PpwBNL8c-APv2eX-kbbUttMBrVMf51z?usp=sharing';
 
 // ── Ambil ID dari URL ────────────────────────────────────────────
 const params  = new URLSearchParams(location.search);
@@ -419,12 +397,9 @@ function renderProduk(p) {
       `).join('');
   }
 
-  // Contoh
-  if (p.link_contoh) {
-    document.getElementById('contoh-card').style.display = 'block';
-    // Set iframe src nanti saat diklik
-    document.getElementById('preview-link').href = p.link_contoh;
-  }
+  // Contoh: tombol ke folder Drive. link_contoh berupa folder dipakai apa adanya; selain itu folder contoh bersama.
+  document.getElementById('link-contoh').href = (p.link_contoh || '').includes('/drive/folders/') ? p.link_contoh : FOLDER_CONTOH;
+  document.getElementById('contoh-card').style.display = 'block';
 
   updateCartBadge();
   tambahJsonLd(p);
@@ -582,33 +557,6 @@ function toggleDeskripsi() {
   desc.style.display = buka ? 'block' : 'none';
   btn.classList.toggle('open', buka);
   txt.textContent = buka ? 'Tutup Deskripsi Produk' : 'Baca Deskripsi Produk';
-}
-
-// ── Preview Contoh ───────────────────────────────────────────────
-function togglePreview() {
-  const wrap = document.getElementById('preview-wrap');
-  previewOpen = !previewOpen;
-  wrap.classList.toggle('open', previewOpen);
-  document.getElementById('btn-contoh-txt').textContent = previewOpen ? 'Tutup Preview' : 'Lihat Contoh Isi Produk';
-
-  if (previewOpen && produk?.link_contoh) {
-    // Konversi ke embed URL
-    const frame = document.getElementById('preview-frame');
-    const embedUrl = toDriveEmbed(produk.link_contoh);
-    frame.src = embedUrl;
-  }
-}
-
-function toDriveEmbed(url) {
-  if (!url) return '';
-  // Format: https://drive.google.com/file/d/FILE_ID/view
-  const m = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
-  if (m) return `https://drive.google.com/file/d/${m[1]}/preview`;
-  // Format: docs.google.com/document/d/...
-  if (url.includes('docs.google.com')) {
-    return url.replace('/edit','/preview').replace('/view','/preview');
-  }
-  return url;
 }
 
 // ── Keranjang ────────────────────────────────────────────────────
