@@ -183,6 +183,7 @@ header{background:var(--navy);padding:14px 20px;display:flex;align-items:center;
 <body>
 
 <script src="navbar.js"></script>
+<script src="geser.js"></script>
 
 <div class="breadcrumb">
   <a href="index.html">Beranda</a>
@@ -343,11 +344,8 @@ function renderProduk(p) {
 
   // Foto
   const fotoWrap = document.getElementById('foto-wrap');
-  if (p.foto_url) {
-    fotoWrap.innerHTML = `<img src="${toImgUrl(esc(p.foto_url))}" alt="${esc(p.nama)}" onerror="this.parentNode.innerHTML='<div class=foto-placeholder><svg viewBox=\\'0 0 24 24\\' fill=\\'none\\' stroke=\\'currentColor\\' stroke-width=\\'1.5\\'><rect x=\\'3\\' y=\\'3\\' width=\\'18\\' height=\\'18\\' rx=\\'2\\'/></svg><span>Foto tidak tersedia</span></div>'">`;
-  } else {
-    fotoWrap.innerHTML = `<div class="foto-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/></svg><span>Foto tidak tersedia</span></div>`;
-  }
+  const tanpaFoto = `<div class="foto-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/></svg><span>Foto tidak tersedia</span></div>`;
+  PdGeser(fotoWrap, [p.foto_url, ...(p.foto_tambahan || [])].filter(Boolean).map(toImgUrl), p.nama, tanpaFoto);
 
   // Info
   const harga = (p.harga !== null && p.harga !== undefined) ? `Rp ${parseInt(p.harga).toLocaleString('id-ID')}` : 'Hubungi Admin';
