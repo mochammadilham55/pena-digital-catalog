@@ -252,6 +252,7 @@
   .ajakan-tutup{position:absolute; top:10px; right:12px; background:none; border:0; font-size:22px; line-height:1; color:var(--ink-faint); cursor:pointer; padding:4px;}
 </style>
 <script src="pixel.js"></script>
+<script src="promosi.js"></script>
 </head>
 <body>
 
@@ -630,6 +631,7 @@ async function attemptPay(){
         customer_wa:    wa,
         kode_referral:  referralAktif ? referralAktif.kode : '',
         identitas:      perluIdentitas ? ambilIdentitas() : undefined,
+        promo_kode:     window.PdPromo?.kode(),   // datang dari tautan iklan (promosi.js)
         items: cartItems.map(i => ({
           produk_id: i.produk_id,
           nama:      i.nama,
@@ -814,6 +816,7 @@ if(!cartItems.length){
   updateCost();
   siapkanIdentitas();
   cekMaintenance();
+  window.PdPromo?.catat('checkout');
   window.PdPixel?.kejadian('InitiateCheckout', { value: SUBTOTAL, currency: 'IDR', num_items: cartItems.reduce((n, i) => n + (i.qty || 1), 0) });
   /* Isi ulang nomor WA dari pesanan sebelumnya supaya pembeli lama tidak
      perlu mengetik ulang. */

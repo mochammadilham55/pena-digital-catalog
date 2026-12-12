@@ -179,6 +179,7 @@ header{background:var(--navy);padding:14px 20px;display:flex;align-items:center;
 .btn-modal-ok{width:100%;padding:12px;background:var(--orange);color:#fff;border:none;border-radius:10px;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;}
 </style>
 <script src="pixel.js"></script>
+<script src="promosi.js"></script>
 </head>
 <body>
 
@@ -214,7 +215,7 @@ header{background:var(--navy);padding:14px 20px;display:flex;align-items:center;
 
   <!-- CONTOH (hidden until loaded) -->
   <div class="contoh-card" id="contoh-card" style="display:none;">
-    <a class="btn-contoh" id="link-contoh" href="#" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg>Lihat contoh</a>
+    <a class="btn-contoh" id="link-contoh" onclick="window.PdPromo?.catat('contoh', produk?.id)" href="#" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg>Lihat contoh</a>
   </div>
 </div>
 
@@ -591,6 +592,7 @@ function tambahKeranjang() {
     });
   }
   saveCart(cart);
+  window.PdPromo?.catat('keranjang', produk.id);
   window.PdPixel?.kejadian('AddToCart', { content_ids: [String(produk.id)], content_type: 'product', content_name: produk.nama, value: parseInt(produk.harga) || 0, currency: 'IDR' });
   toast('✅ Ditambahkan ke keranjang!');
 }
