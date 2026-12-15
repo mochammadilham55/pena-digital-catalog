@@ -215,7 +215,7 @@ status_aksi     TEXT    -- diupdate ke 'TERKIRIM' saat pembeli ambil link sendir
 
 **Font:** `Plus Jakarta Sans` (Google Fonts) — weight 400/500/600/700/800
 
-**Logo header (`.logo-box` & `.login-logo`):** `<img>` ke Cloudinary — `https://res.cloudinary.com/dnksb0xpy/image/upload/v1782532301/6e9671ed-082b-4fe0-a7a0-6cec31b30e92_ruxq3l.jpg` (diganti dari SVG inline pada commit `1d91078`, 2026-07-02). Berlaku di semua header (11 halaman publik+admin) dan layar login admin/orders/referral.
+**Logo header (`.logo-box` & `.login-logo`):** `<img>` ke berkas lokal `/logo-pena-digital.png` (ikon "PenaDigital" dari `pena-digital-frontend/icon-192.png`; diganti dari Cloudinary pada 2026-12-16 atas permintaan pemilik). Berlaku di semua header publik (akun, contact, daftar, index, lupa-sandi, maintenance, masuk, pending, perangkat, pesanan, privasi, produk, proses-buat-pag, refund, success, tnc). `og:image` dan JSON-LD `logo` di `index.html` pakai URL absolut `https://penadigital.xyz/logo-pena-digital.png` supaya tetap terbaca crawler sosial media.
 
 **Ikon:** SVG inline (tidak ada icon library eksternal) — kecuali logo header di atas
 
