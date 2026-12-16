@@ -77,6 +77,22 @@ details p{padding:0 16px 14px;font-size:14.5px;color:var(--g700);}
 .status{text-align:center;color:var(--g500);font-size:14px;padding:18px 0;}
 .status a{color:var(--orange);font-weight:700;}
 
+/* Isi paket: foto file utama + bonus di balik tombol */
+.isi-foto{margin:0 0 14px;}
+.isi-foto img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--cream2);background:var(--white);}
+.isi-foto figcaption{font-size:12px;color:var(--g500);margin-top:6px;text-align:center;}
+.bonus{margin-top:14px;}
+.bonus-judul{font-size:18px;font-weight:800;color:var(--navy);line-height:1.3;margin-bottom:4px;}
+.bonus-sub{font-size:14px;color:var(--g500);margin-bottom:10px;}
+.bonus-list{list-style:none;counter-reset:b;columns:2;column-gap:14px;margin-bottom:14px;}
+.bonus-list li{counter-increment:b;break-inside:avoid;font-size:14px;line-height:1.4;padding:5px 0 5px 26px;position:relative;border-bottom:1px solid var(--cream2);}
+.bonus-list li::before{content:counter(b)".";position:absolute;left:0;top:5px;width:22px;text-align:right;font-weight:700;color:var(--orange);}
+.bonus details{margin-bottom:0;}
+.geser{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding:0 16px 14px;}
+.geser figure{flex:0 0 86%;scroll-snap-align:center;}
+.geser img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid #1f242c;background:#12161b;}
+.geser figcaption{font-size:12px;color:var(--g500);margin-top:5px;text-align:center;}
+.geser-petunjuk{font-size:12px;color:var(--g500);text-align:center;padding:0 16px 8px;}
 /* Bukti: angka toko + tangkapan layar Shopee */
 .angka{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
 .angka div{background:var(--white);border:1px solid var(--cream2);border-radius:12px;padding:12px 6px;text-align:center;}
@@ -138,12 +154,54 @@ details p{padding:0 16px 14px;font-size:14.5px;color:var(--g700);}
   <!-- 3. Yang didapat -->
   <section>
     <h2>Yang Anda dapatkan</h2>
+    <figure class="isi-foto">
+      <img src="isi-utama.jpg" width="340" height="727" loading="lazy" alt="Daftar 13 folder file utama: CP, ATP, Prota, Promes, Minggu Efektif, KKTP, Modul Ajar, LKPD, Asesmen Diagnostik, Soal PTS-PAS, Remedial-Pengayaan, Jurnal, dan Daftar Nilai">
+      <figcaption>File utama yang didapat: 13 folder, dari CP sampai Daftar Nilai</figcaption>
+    </figure>
     <ul class="daftar">
       <li>Perangkat ajar lengkap yang sudah terisi, bukan kerangka kosong</li>
       <li>Format Word dan PPT yang bisa diedit sesuai kebutuhan sekolah</li>
       <li>Dikirim lewat tautan ke email atau WhatsApp setelah pembayaran terkonfirmasi</li>
       <li>Bisa menyesuaikan jenjang, kelas, dan mapel di halaman pilihan</li>
     </ul>
+    <div class="bonus">
+      <h3 class="bonus-judul">Dapatkan juga 24 bonus gratis</h3>
+      <p class="bonus-sub">Folder tambahan yang langsung ikut terkirim bersama file utama:</p>
+      <ol class="bonus-list">
+        <li>Kalender Pendidikan</li>
+        <li>Rincian Minggu Efektif</li>
+        <li>Administrasi Guru</li>
+        <li>Aplikasi Raport</li>
+        <li>Aplikasi Jadwal Pelajaran Otomatis</li>
+        <li>Aplikasi Buku Kerja Guru</li>
+        <li>Aplikasi Kisi-Kisi Soal dan Analisis</li>
+        <li>Analisis Soal Pilihan Ganda dan Essay</li>
+        <li>Aplikasi Penyusunan Soal</li>
+        <li>Aplikasi Penilaian dan Cetak Dokumen</li>
+        <li>Aplikasi Penilaian Kerja</li>
+        <li>Aplikasi DUPAK</li>
+        <li>Aplikasi SKP</li>
+        <li>8 SOP</li>
+        <li>Administrasi Kepala Sekolah</li>
+        <li>Buku Kerja Pengawas Sekolah</li>
+        <li>Aplikasi Lainnya</li>
+        <li>Aksi Nyata PMM</li>
+        <li>Kumpulan PTK</li>
+        <li>Kumpulan PTS</li>
+        <li>Dokumen Bukti Dukung PMM</li>
+        <li>PPT Beranimasi</li>
+        <li>Ebook Pendidikan</li>
+        <li>Modul Pelatihan Implementasi</li>
+      </ol>
+      <details>
+        <summary>Lihat foto folder bonus</summary>
+        <p class="geser-petunjuk">Geser ke samping untuk melihat folder 13–24</p>
+        <div class="geser">
+          <figure><img src="bonus-1.jpg" width="700" height="1387" loading="lazy" alt="Bonus folder 1 sampai 12: kalender pendidikan, rincian minggu efektif, administrasi guru, aplikasi raport, jadwal pelajaran otomatis, buku kerja guru, dan lainnya"><figcaption>Bonus 1–12</figcaption></figure>
+          <figure><img src="bonus-2.jpg" width="700" height="1342" loading="lazy" alt="Bonus folder 13 sampai 24: aplikasi SKP, 8 SOP, administrasi kepala sekolah, kumpulan PTK dan PTS, PPT beranimasi, ebook pendidikan, dan lainnya"><figcaption>Bonus 13–24</figcaption></figure>
+        </div>
+      </details>
+    </div>
   </section>
 
   <!-- 3b. Bukti: penjualan dan ulasan di Shopee -->
