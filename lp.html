@@ -301,6 +301,18 @@ details .btn-contoh{margin:0 16px 14px;width:calc(100% - 32px);}
   var grid = document.getElementById('grid');
   var status = document.getElementById('status');
 
+  // Corong promosi (menu Promosi di panel): lp, pilih_produk, shopee, contoh. Tanpa kode promosi tidak mengirim apa pun.
+  function catatPromo(jenis, produkId) {
+    if (window.PdPromo) window.PdPromo.catat(jenis, isNaN(produkId) ? undefined : produkId);
+  }
+  try {
+    var kodeLp = window.PdPromo && window.PdPromo.kode();
+    if (kodeLp && !sessionStorage.getItem('pd_promo_lp_' + kodeLp)) {
+      sessionStorage.setItem('pd_promo_lp_' + kodeLp, '1');
+      catatPromo('lp', idIklan);
+    }
+  } catch (e) { /* penyimpanan diblokir: tidak dicatat */ }
+
   // Kode promosi ikut ke halaman produk (promosi.js juga sudah menyimpannya 7 hari).
   function tautanProduk(id) {
     var u = 'produk.html?dari=lp&id=' + encodeURIComponent(id); // dari=lp: cegah produk.html mengalihkan balik ke sini
@@ -314,6 +326,7 @@ details .btn-contoh{margin:0 16px 14px;width:calc(100% - 32px);}
     var a = document.createElement('a');
     a.className = 'item' + (pilihan ? ' pilihan' : '');
     a.href = tautanProduk(p.id);
+    a.addEventListener('click', function () { catatPromo('pilih_produk', p.id); });
     if (pilihan) { var t = document.createElement('div'); t.className = 'tag'; t.textContent = 'Pilihan di iklan'; a.appendChild(t); }
     var f = document.createElement('div'); f.className = 'foto';
     var img = document.createElement('img');
@@ -346,10 +359,15 @@ details .btn-contoh{margin:0 16px 14px;width:calc(100% - 32px);}
       status.innerHTML = 'Pilihan gagal dimuat. <a href="index.html">Lihat semua produk</a>';
     });
 
+  // Ketukan tombol toko Shopee dicatat (pembelian di Shopee tidak bisa dilacak dari sini).
+  document.querySelectorAll('.btn-shopee').forEach(function (a) {
+    a.addEventListener('click', function () { catatPromo('shopee', idIklan); });
+  });
+
   // Ketukan "Lihat contoh" dicatat untuk produk di iklan (menu Promosi: kolom contoh).
   document.querySelectorAll('.btn-contoh').forEach(function (a) {
     a.addEventListener('click', function () {
-      if (window.PdPromo) window.PdPromo.catat('contoh', isNaN(idIklan) ? undefined : idIklan);
+      catatPromo('contoh', idIklan);
     });
   });
 
