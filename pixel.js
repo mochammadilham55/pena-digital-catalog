@@ -11,6 +11,7 @@
      <script src="pixel.js" data-hanya="pilihan"></script>  privasi.html (tanpa pelacakan)
    ════════════════════════════════════════════════════════════════════ */
 (function () {
+  if (window.__alihLp) return; // dialihkan ke lp.html: PageView dikirim di sana
   var ID = '1006075458792296';
   var K_IZIN = 'pd_pixel_izin', K_PESANAN = 'pd_pixel_pesanan';
   var tag = document.currentScript;

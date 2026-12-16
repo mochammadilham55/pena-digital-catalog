@@ -184,7 +184,7 @@ details p{padding:0 16px 14px;font-size:14.5px;color:var(--g700);}
 
   // Kode promosi ikut ke halaman produk (promosi.js juga sudah menyimpannya 7 hari).
   function tautanProduk(id) {
-    var u = 'produk.html?id=' + encodeURIComponent(id);
+    var u = 'produk.html?dari=lp&id=' + encodeURIComponent(id); // dari=lp: cegah produk.html mengalihkan balik ke sini
     return promo ? u + '&promo=' + encodeURIComponent(promo) : u;
   }
 

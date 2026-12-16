@@ -178,6 +178,21 @@ header{background:var(--navy);padding:14px 20px;display:flex;align-items:center;
 .modal-box p{font-size:14px;color:var(--g500);margin-bottom:20px;line-height:1.6;}
 .btn-modal-ok{width:100%;padding:12px;background:var(--orange);color:#fff;border:none;border-radius:10px;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;}
 </style>
+<script>
+/* Tautan iklan (?promo=) dialihkan ke landing page. Pengunjung yang datang dari lp.html membawa dari=lp
+   supaya tidak bolak-balik. Dipasang paling awal agar pixel.js/promosi.js tidak jalan dua kali. */
+(function () {
+  try {
+    var q = new URLSearchParams(location.search);
+    var id = parseInt(q.get('id'), 10);
+    var promo = (q.get('promo') || '').replace(/[^a-z0-9]/g, '').slice(0, 12);
+    if (promo && !isNaN(id) && q.get('dari') !== 'lp') {
+      window.__alihLp = true;
+      location.replace('lp.html?id=' + id + '&promo=' + promo);
+    }
+  } catch (e) { /* gagal diam: halaman produk tetap tampil */ }
+})();
+</script>
 <script src="pixel.js"></script>
 <script src="promosi.js"></script>
 </head>
@@ -697,6 +712,7 @@ loadProduk();
      id produk diambil dari URL, jadi tag script disisipkan lewat JS. -->
 <script>
 (function(){
+  if (window.__alihLp) return; // dialihkan ke lp.html: kunjungan dicatat di sana
   var id = parseInt(new URLSearchParams(location.search).get("id"), 10);
   var t = document.createElement("script");
   t.src = "lacak.js";
