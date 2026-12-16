@@ -28,6 +28,9 @@ a{color:inherit;}
 .kepala img{width:34px;height:34px;border-radius:8px;background:var(--cream);object-fit:contain;}
 .kepala b{color:#fff;font-size:15px;font-weight:800;}
 
+/* Poster pembuka (paling atas) */
+.poster{margin:16px 0 0;}
+.poster img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--cream2);background:#FFF3DC;}
 /* Layar pertama */
 .hero{padding:30px 0 26px;}
 .hero h1{font-size:27px;line-height:1.25;font-weight:800;color:var(--navy);letter-spacing:-.3px;}
@@ -129,6 +132,12 @@ details .btn-contoh{margin:0 16px 14px;width:calc(100% - 32px);}
 <div class="kepala"><img src="/logo-pena-digital.png" alt=""><b>Pena Digital Store</b></div>
 
 <main class="wrap">
+
+  <!-- 0. Poster pembuka: ringkasan penawaran (dimuat paling awal, bukan lazy) -->
+  <figure class="poster">
+    <img src="poster-atas.jpg" width="1080" height="1166" fetchpriority="high" decoding="async"
+         alt="Masih menyusun perangkat ajar manual? Pesan perangkat ajar di Pena Digital Store, tersedia versi Deep Learning dan KBC untuk SD/MI, SMP/MTs, SMA/MA, dan SMK. Terjual lebih dari 4.000 di Shopee, rating toko 4,9, 528 pembeli membeli lagi. 13 folder file utama dan 24 bonus gratis.">
+  </figure>
 
   <!-- 1. Layar pertama: masalah, lalu jawaban -->
   <div class="hero">
